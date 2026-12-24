@@ -577,12 +577,10 @@ html[data-sol-folded="true"] #sol-wait {
   padding: 20px 14px 14px;
   box-sizing: border-box;
   border-radius: 0 24px 24px 0;
-  background: color-mix(in srgb, var(--sol-glass) 88%, transparent);
+  background: color-mix(in srgb, var(--sol-glass) 88%, var(--sol-bg));
   box-shadow:
     -1px 0 0 color-mix(in srgb, #ffffff 55%, transparent) inset,
     12px 0 34px -16px rgba(24, 41, 76, 0.14);
-  backdrop-filter: blur(26px) saturate(160%);
-  -webkit-backdrop-filter: blur(26px) saturate(160%);
   border-right: 1px solid var(--sol-line);
 }
 

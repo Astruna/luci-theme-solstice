@@ -192,6 +192,20 @@ return view.extend({
 				}
 			};
 
+			const renderCodeSpans = (text) => {
+				const parts = [];
+				const re = /`([^`\n]+)`/g;
+				let last = 0;
+				let m;
+				while ((m = re.exec(text)) !== null) {
+					if (m.index > last) parts.push(text.slice(last, m.index));
+					parts.push(E('code', {}, [m[1]]));
+					last = re.lastIndex;
+				}
+				if (last < text.length) parts.push(text.slice(last));
+				return parts;
+			};
+
 			const renderInlineMd = (text) => {
 				const out = [];
 				const re = /`([^`\n]+)`|\*\*([^*\n]+)\*\*|\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g;
@@ -202,7 +216,7 @@ return view.extend({
 					if (m[1] !== undefined) {
 						out.push(E('code', {}, [m[1]]));
 					} else if (m[2] !== undefined) {
-						out.push(E('strong', {}, [m[2]]));
+						out.push(E('strong', {}, renderCodeSpans(m[2])));
 					} else if (m[3] !== undefined && m[4] !== undefined) {
 						out.push(E('a', {
 							href: m[4],
@@ -233,7 +247,7 @@ return view.extend({
 						flushList();
 						continue;
 					}
-					const hm = line.match(/^#{1,4}\s+(.+)$/);
+					const hm = line.match(/^#{1,6}\s+(.+)$/);
 					if (hm) {
 						flushList();
 						blocks.push(E('div', { class: 'sol-upd-md-h' }, renderInlineMd(hm[1])));

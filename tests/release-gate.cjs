@@ -429,7 +429,7 @@ const ROOT = path.resolve(__dirname, "..");
           }
           if (args[0] === "check") {
             if (checkMode === "update") {
-              return { code: 0, stdout: JSON.stringify({ ok: true, current: "0.1.0", latest: "0.2.0", has_update: true, asset_name: "luci-theme-solstice_0.2.0_all.ipk", notes: "### Highlights\n- **Zero-Flicker**: Clean `appearance.js` rendering", release_url: "https://github.com/Astruna/luci-theme-solstice/releases/tag/v0.2.0" }) };
+              return { code: 0, stdout: JSON.stringify({ ok: true, current: "0.1.0", latest: "0.2.0", has_update: true, asset_name: "luci-theme-solstice_0.2.0_all.ipk", notes: "### Highlights\n- **OpenWrt `ucode` Zero-Flicker**: Clean `appearance.js` rendering", release_url: "https://github.com/Astruna/luci-theme-solstice/releases/tag/v0.2.0" }) };
             }
             return { code: 0, stdout: JSON.stringify({ ok: false, error: "Network unreachable" }) };
           }
@@ -471,9 +471,11 @@ const ROOT = path.resolve(__dirname, "..");
         notesMdEl &&
         notesMdEl.querySelector(".sol-upd-md-h") &&
         notesMdEl.querySelector("strong") &&
+        notesMdEl.querySelector("strong code") &&
         notesMdEl.querySelector("code") &&
         !notesMdEl.textContent.includes("###") &&
-        !notesMdEl.textContent.includes("**")
+        !notesMdEl.textContent.includes("**") &&
+        !notesMdEl.textContent.includes("`")
       );
 
       // Click Upgrade

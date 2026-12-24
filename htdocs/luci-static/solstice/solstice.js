@@ -453,6 +453,7 @@
     waitTimer = null;
     clearTimeout(menuGraceTimer);
     menuGraceTimer = null;
+    if (!force && !page.dataset.solBoot && !revealScheduled) return;
     if (revealScheduled && !force) return;
     if (revealTimer) {
       clearTimeout(revealTimer);
@@ -465,6 +466,7 @@
         clearTimeout(revealTimer);
         revealTimer = 0;
       }
+      if (page.dataset.solShell === "native" && !force) return;
       const wasPrePaint = page.dataset.solBoot === "paint";
       const wasBoot = !!page.dataset.solBoot;
       delete page.dataset.solBoot;
@@ -1260,7 +1262,7 @@
     root.innerHTML =
       '<link rel="stylesheet" href="' +
       esc(asset) +
-      '/dashboard.css?v=61"><div class="shell"><aside>' +
+      '/dashboard.css?v=62"><div class="shell"><aside>' +
       sidebar() +
       '</aside><div class="scrim" data-act="close-nav"></div><main><div class="main-inner"><header><div class="group">' +
       act("nav", icon("menu", 20), "mobile", t("菜单", "Menu")) +

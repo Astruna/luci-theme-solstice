@@ -65,20 +65,20 @@
 		<title>{{ entityencode(striptags(`${boardinfo.hostname ?? '?'}${(dispatched && dispatched.title) ? ` | ${_(dispatched.title)}` : ''}`), true) }}</title>
 		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 		<meta name="darkreader-lock">
-		<script src="{{ media }}/appearance.js?v=61"></script>
+		<script src="{{ media }}/appearance.js?v=62"></script>
 		{% if (is_admin): %}
-		<link rel="preload" as="style" href="{{ media }}/dashboard.css?v=61">
+		<link rel="preload" as="style" href="{{ media }}/dashboard.css?v=62">
 		{% endif %}
 		{% if (is_openclash): %}
-		<link rel="preload" as="style" href="{{ media }}/openclash.css?v=61">
+		<link rel="preload" as="style" href="{{ media }}/openclash.css?v=62">
 		{% endif %}
 		{% if (is_traffic): %}
-		<link rel="preload" as="style" href="/luci-static/solstice-traffic/traffic.css?v=11">
+		<link rel="preload" as="style" href="/luci-static/solstice-traffic/traffic.css?v=12">
 		{% endif %}
-		<link rel="stylesheet" href="{{ media }}/cascade.css?v=61">
-		<link rel="stylesheet" media="only screen and (max-width: 854px)" href="{{ media }}/mobile.css?v=61" />
-		<link rel="icon" href="{{ media }}/logo_48.png?v=61" sizes="48x48">
-		<link rel="icon" href="{{ media }}/logo.svg?v=61" sizes="any">
+		<link rel="stylesheet" href="{{ media }}/cascade.css?v=62">
+		<link rel="stylesheet" media="only screen and (max-width: 854px)" href="{{ media }}/mobile.css?v=62" />
+		<link rel="icon" href="{{ media }}/logo_48.png?v=62" sizes="48x48">
+		<link rel="icon" href="{{ media }}/logo.svg?v=62" sizes="any">
 		{% if (node && node.css): %}
 		<link rel="stylesheet" href="{{ resource }}/{{ node.css }}">
 		{% endif %}

@@ -53,6 +53,10 @@
       root.dataset.solShell = "native";
       delete root.dataset.solBoot;
       delete root.dataset.solOcCockpit;
+      try {
+        window.__solVT?.skipTransition?.();
+        window.__solVT = null;
+      } catch {}
       document.dispatchEvent(new Event("solstice-native"));
     };
     const onBootError = (event) => {
