@@ -63,22 +63,22 @@
 			{% endif %}
 		{% endif %}
 		<title>{{ striptags(`${boardinfo.hostname ?? '?'}${(dispatched && dispatched.title) ? ` | ${_(dispatched.title)}` : ''}`) }}</title>
-		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 		<meta name="darkreader-lock">
-		<script src="{{ media }}/appearance.js?v=52"></script>
+		<script src="{{ media }}/appearance.js?v=58"></script>
 		{% if (is_admin): %}
-		<link rel="preload" as="style" href="{{ media }}/dashboard.css?v=52">
+		<link rel="preload" as="style" href="{{ media }}/dashboard.css?v=58">
 		{% endif %}
 		{% if (is_openclash): %}
-		<link rel="preload" as="style" href="{{ media }}/openclash.css?v=52">
+		<link rel="preload" as="style" href="{{ media }}/openclash.css?v=58">
 		{% endif %}
 		{% if (is_traffic): %}
-		<link rel="preload" as="style" href="/luci-static/solstice-traffic/traffic.css?v=9">
+		<link rel="preload" as="style" href="/luci-static/solstice-traffic/traffic.css?v=10">
 		{% endif %}
-		<link rel="stylesheet" href="{{ media }}/cascade.css?v=52">
-		<link rel="stylesheet" media="only screen and (max-width: 854px)" href="{{ media }}/mobile.css?v=52" />
-		<link rel="icon" href="{{ media }}/logo_48.png?v=52" sizes="48x48">
-		<link rel="icon" href="{{ media }}/logo.svg?v=52" sizes="any">
+		<link rel="stylesheet" href="{{ media }}/cascade.css?v=58">
+		<link rel="stylesheet" media="only screen and (max-width: 854px)" href="{{ media }}/mobile.css?v=58" />
+		<link rel="icon" href="{{ media }}/logo_48.png?v=58" sizes="48x48">
+		<link rel="icon" href="{{ media }}/logo.svg?v=58" sizes="any">
 		{% if (node && node.css): %}
 		<link rel="stylesheet" href="{{ resource }}/{{ node.css }}">
 		{% endif %}
@@ -124,8 +124,7 @@
 				var cur = location.pathname.replace(/\/+$/, '');
 				var esc = function(s){ return String(s||'').replace(/[&<>"']/g, function(k){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]; }); };
 				var isHit = function(href){ try { var p = new URL(href, location.href).pathname.replace(/\/+$/, ''); return cur === p || cur.indexOf(p + '/') === 0; } catch(e){ return false; } };
-				var findBar = '<div class="sol-bn-find"><span>' + (zh ? '搜索菜单' : 'Search') + '</span><kbd>⌘ K</kbd></div>';
-				nav.innerHTML = findBar + items.filter(function(it){ return it && it.section !== 'logout'; }).map(function(it){
+				nav.innerHTML = items.filter(function(it){ return it && it.section !== 'logout'; }).map(function(it){
 					var kids = Array.isArray(it.links) ? it.links : [];
 					if (!kids.length) return '<div class="sol-bn-item' + (isHit(it.href) ? ' on' : '') + '"><i class="sol-bn-med"></i><span>' + esc(it.name) + '</span></div>';
 					var open = kids.some(function(l){ return isHit(l.href); });

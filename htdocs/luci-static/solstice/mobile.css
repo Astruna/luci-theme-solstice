@@ -284,18 +284,34 @@
     display: block;
   }
 
-  #wifi_assoclist_table .td,
-  [data-page="admin-status-processes"] .td {
+  #wifi_assoclist_table .td {
     flex-basis: 50% !important;
   }
 
-  [data-page="admin-status-processes"] .td[data-name="PID"],
-  [data-page="admin-status-processes"] .td[data-name="USER"] {
-    flex-basis: 25% !important;
+  [data-page="admin-status-processes"] .td:nth-child(1),
+  [data-page="admin-status-processes"] .td:nth-child(2),
+  [data-page="admin-status-processes"] .td:nth-child(4),
+  [data-page="admin-status-processes"] .td:nth-child(5) {
+    flex: 0 0 50% !important;
   }
 
-  [data-page="admin-status-processes"] .td[data-widget="button"] {
-    flex-basis: 33.3% !important;
+  [data-page="admin-status-processes"] .td:nth-child(3) {
+    flex: 1 1 100% !important;
+    white-space: normal;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+  }
+
+  [data-page="admin-status-processes"] .td:last-child {
+    flex: 1 1 100% !important;
+    text-align: left !important;
+    padding-top: 8px;
+  }
+
+  [data-page="admin-status-processes"] .td:last-child > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
   }
 
   /* Sticky Save Bar compact on Mobile */

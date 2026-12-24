@@ -1977,7 +1977,7 @@ aside .account {
 @media (min-width: 1024px) {
   :host(.folded) aside {
     width: var(--side-w-mini);
-    padding-inline: 8px;
+    padding: 0;
     align-items: center;
   }
   :host(.folded) main {
@@ -2460,6 +2460,9 @@ aside .spacer {
   display: none;
 }
 aside .tree {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
   overflow-y: auto;
   position: relative;
   scrollbar-width: thin;
@@ -2541,6 +2544,10 @@ aside .tree {
   position: relative;
   overflow: hidden;
   min-height: 0;
+  padding: 0 0 0 24px;
+  transition: padding 0.24s var(--ease);
+}
+.tree .nav-group.open > .nav-items > .nav-sub {
   padding: 2px 0 6px 24px;
 }
 .tree .nav-sub::before {
@@ -3738,9 +3745,27 @@ main {
 @media (min-width: 1024px) {
   :host(.folded) aside {
     width: var(--side-w-mini);
+    padding: 0;
   }
   :host(.folded) .aside-inner {
     padding: 18px 10px 14px;
+  }
+  :host(.folded) .aside-inner::before {
+    height: 128px;
+    background: radial-gradient(
+      ellipse 120% 90% at 50% -18%,
+      rgba(40, 100, 207, 0.12),
+      rgba(37, 175, 151, 0.04) 55%,
+      transparent 82%
+    );
+  }
+  :host(.dark.folded) .aside-inner::before {
+    background: radial-gradient(
+      ellipse 120% 90% at 50% -18%,
+      rgba(56, 189, 248, 0.12),
+      rgba(99, 102, 241, 0.05) 55%,
+      transparent 82%
+    );
   }
   :host(.folded) main {
     margin-left: var(--side-w-mini);
@@ -3906,6 +3931,9 @@ aside:hover .rail-toggle,
   color: var(--blue);
 }
 .tree .nav-sub {
+  padding: 0 0 0 38px;
+}
+.tree .nav-group.open > .nav-items > .nav-sub {
   padding: 3px 0 6px 38px;
 }
 .tree .nav-sub::before {
@@ -4022,6 +4050,9 @@ aside .account {
   .find kbd {
     display: none;
   }
+  aside .tree {
+    gap: 4px;
+  }
   .tree .nav {
     padding: 9px 10px;
     min-height: 44px;
@@ -4035,6 +4066,9 @@ aside .account {
     border-radius: 10px;
   }
   .tree .nav-sub {
+    padding: 0 0 0 40px;
+  }
+  .tree .nav-group.open > .nav-items > .nav-sub {
     padding: 3px 0 8px 40px;
   }
   .tree .leaf {

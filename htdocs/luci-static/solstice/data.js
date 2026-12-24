@@ -48,27 +48,61 @@ window.solsticeSource = function (rpc) {
     reject: true,
   });
   const names = [
+    // Proxy / routing cores
     "openclash",
     "mihomo",
     "nikki",
     "passwall",
     "passwall2",
     "homeproxy",
+    "sing-box",
+    "xray",
+    "v2ray",
+    // DNS resolvers & filters
     "smartdns",
     "adguardhome",
     "mosdns",
+    // Traffic & network control
     "solstice-traffic",
+    "sqm",
+    "mwan3",
+    "miniupnpd",
+    // Core DHCP / DNS
     "dnsmasq",
     "odhcpd",
+    // VPN / Mesh / Remote Tunnels
     "tailscale",
     "zerotier",
+    "openvpn",
+    "frpc",
+    "frps",
+    "cloudflared",
+    "socat",
+    // Certificates & DDNS
+    "acme",
+    "ddns",
+    // Containers, NAS & Downloads
     "dockerd",
     "samba4",
     "ksmbd",
-    "sysntpd",
+    "vsftpd",
+    "alist",
+    "aria2",
+    "transmission",
+    "qbittorrent",
+    // Security
+    "banip",
+    "crowdsec",
+    // Web / Remote / Time
+    "haproxy",
+    "caddy",
     "nginx",
     "uhttpd",
+    "ttyd",
     "dropbear",
+    "sshd",
+    "sysntpd",
+    "chronyd",
   ];
   const number = (x) =>
     x != null && String(x).trim() !== "" && Number.isFinite(+x) ? +x : null;
@@ -152,7 +186,20 @@ window.solsticeSource = function (rpc) {
 
   // Only retain selected fields. Never copy wireless keys or process arguments to the UI.
   async function inventory(now) {
-    const [wifi, dhcp, hints, wgRes, arp, mntRes, trRes, svcMap, staticRes] = await Promise.all([
+    const [
+      wifi,
+      dhcp,
+      hints,
+      wgRes,
+      arp,
+      mntRes,
+      trRes,
+      svcMap,
+      staticRes,
+      acmeRes,
+      ddnsRes,
+      sqmRes,
+    ] = await Promise.all([
       wireless(),
       leases(),
       hostHints(),
@@ -162,16 +209,67 @@ window.solsticeSource = function (rpc) {
       trafficSummary(),
       allServices(),
       uciGet("dhcp", "host"),
+      uciGet("acme", "cert"),
+      uciGet("ddns", "service"),
+      uciGet("sqm", "queue"),
     ]);
+    const uciList = (res, type) => {
+      const vals = res?.values || (res && !res.values ? res : null);
+      if (!vals || typeof vals !== "object") return [];
+      return Object.values(vals).filter((v) => v && v[".type"] === type);
+    };
+    const isUciOn = (v, defaultOn = false) =>
+      v == null ? defaultOn : v !== "0" && v !== 0 && v !== false && v !== "false";
+    const acmeCerts = uciList(acmeRes, "cert");
+    const ddnsRules = uciList(ddnsRes, "service");
+    const sqmQueues = uciList(sqmRes, "queue");
     const states = names.map((name) => {
       const svc = svcMap?.[name];
+      const instances = svc ? Object.values(svc.instances || {}) : [];
+      if (instances.length) {
+        const running = instances.filter((s) => s.running).length;
+        return {
+          name,
+          up: running > 0,
+          instances: instances.length,
+        };
+      }
+      // Cron / oneshot UCI-backed services that do not stay resident in procd
+      if (name === "acme" && acmeCerts.length) {
+        const enabled = acmeCerts.filter((c) => isUciOn(c.enabled, true)).length;
+        return {
+          name: "acme",
+          up: enabled > 0,
+          instances: enabled,
+          total: acmeCerts.length,
+          kind: "cert",
+        };
+      }
+      if (name === "ddns" && ddnsRules.length) {
+        const enabled = ddnsRules.filter((r) => isUciOn(r.enabled, false)).length;
+        return {
+          name: "ddns",
+          up: enabled > 0,
+          instances: enabled,
+          total: ddnsRules.length,
+          kind: "uci",
+        };
+      }
+      if (name === "sqm" && sqmQueues.length) {
+        const enabled = sqmQueues.filter((q) => isUciOn(q.enabled, false)).length;
+        return {
+          name: "sqm",
+          up: enabled > 0,
+          instances: enabled,
+          total: sqmQueues.length,
+          kind: "uci",
+        };
+      }
       if (!svc) return null;
-      const instances = Object.values(svc.instances || {});
-      const running = instances.filter((s) => s.running).length;
       return {
         name,
-        up: instances.length ? running > 0 : null,
-        instances: instances.length,
+        up: null,
+        instances: 0,
       };
     });
     const hosts = new Map();

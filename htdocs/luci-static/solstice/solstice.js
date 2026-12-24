@@ -521,6 +521,16 @@
     "dns",
     "clock",
     "rail",
+    "layers",
+    "docker",
+    "store",
+    "smarthome",
+    "nas",
+    "chart",
+    "shield",
+    "compass",
+    "terminal",
+    "plane",
   ]);
   const icon = (k, n = 17) =>
     '<svg aria-hidden="true" width="' +
@@ -542,6 +552,19 @@
     logout: "M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9",
     day: "M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5",
     night: "M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z",
+    layers: "M12 3L3 7.5 12 12l9-4.5L12 3zM3 12l9 4.5 9-4.5M3 16.5L12 21l9-4.5",
+    docker: "M3 13h16.2c.9-1 1.8-1.2 2.8-.8-.3 1.4-1 2.4-2.1 2.9-.9 3-3.7 4.9-8.1 4.9-5.3 0-8.4-2.4-8.8-7zM6 9.5h3.2V13H6zM10.2 9.5h3.2V13h-3.2zM14.4 9.5h3.2V13h-3.2zM10.2 5.5h3.2v4h-3.2z",
+    store: "M5 8.5h14l-1.1 10.7a2 2 0 0 1-2 1.8H8.1a2 2 0 0 1-2-1.8L5 8.5zM9 8.5V6.2a3 3 0 0 1 6 0v2.3M9.5 12.8a2.5 2.5 0 0 0 5 0",
+    smarthome: "M3 10.5L12 3l9 7.5M5.5 9.5V20h13V9.5M12 20v-7.5M12 16l-3-2.2M12 14.5l3-2.2",
+    nas: "M4.5 4h15a1.5 1.5 0 0 1 1.5 1.5v13a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5v-13A1.5 1.5 0 0 1 4.5 4zM12 4v16M7.5 8v5M16.5 8v5M7.5 16h.1M16.5 16h.1",
+    chart: "M4.5 13h3.2v7H4.5zM10.4 7h3.2v13h-3.2zM16.3 10.5h3.2V20h-3.2z",
+    shield: "M12 3l7.5 3.2v5.3c0 4.8-3.2 8.2-7.5 9.5-4.3-1.3-7.5-4.7-7.5-9.5V6.2L12 3zM9.2 12.2l2 2 3.8-4",
+    modem: "M12 12v8M9 20h6M12 9a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM8.2 7.2a5.5 5.5 0 0 0 0 7.6M15.8 7.2a5.5 5.5 0 0 1 0 7.6M5.4 4.5a9.5 9.5 0 0 0 0 13M18.6 4.5a9.5 9.5 0 0 1 0 13",
+    gauge: "M4.5 17a9 9 0 1 1 15 0M12 14l3.6-4.2M12 14a1.2 1.2 0 1 0 0 .1",
+    compass: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM15.5 8.5l-2 5-5 2 2-5 5-2z",
+    download: "M12 4v11M8 11l4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2",
+    terminal: "M4 5h16v14H4zM8 10l3 2.5L8 15M13 15h3",
+    plane: "M21 3L10 14M21 3l-6.5 18-3.5-7-7-3.5L21 3z",
   });
   const zh = /^zh/i.test(document.documentElement.lang || navigator.language);
   const t = (cn, en) => (zh ? cn : en);
@@ -805,15 +828,73 @@
     status: "pulse",
     system: "tune",
     network: "net",
-    services: "box",
+    services: "layers",
     vpn: "lock",
-    statistics: "pulse",
+    statistics: "chart",
+    bandwidth: "chart",
+    nlbw: "chart",
     logout: "power",
-    nas: "dns",
-    storage: "dns",
-    docker: "box",
-    containers: "box",
+    nas: "nas",
+    storage: "nas",
+    docker: "docker",
+    dockerman: "docker",
+    containers: "docker",
+    store: "store",
+    istore: "store",
+    apps: "store",
+    appstore: "store",
+    bm_ha: "smarthome",
+    homeassistant: "smarthome",
+    ha: "smarthome",
+    smarthome: "smarthome",
+    iot: "smarthome",
+    control: "shield",
+    parental: "shield",
+    firewall: "shield",
+    modem: "modem",
+    qmodem: "modem",
+    cellular: "modem",
+    qos: "gauge",
+    sqm: "gauge",
+    quickstart: "compass",
+    wizard: "compass",
+    download: "download",
+    aria2: "download",
+    terminal: "terminal",
+    ttyd: "terminal",
+    proxy: "plane",
+    bypass: "plane",
   };
+  function sectionIcon(item) {
+    const sec = String(item?.section || "").toLowerCase();
+    if (sections[sec]) return sections[sec];
+    const hint = (
+      sec +
+      " " +
+      String(item?.name || "") +
+      " " +
+      String(item?.href || "")
+    ).toLowerCase();
+    if (/docker|container|podman|容器/.test(hint)) return "docker";
+    if (/istore|appstore|\bstore\b|应用商店|软件商店/.test(hint)) return "store";
+    if (/home\s*assistant|\bbm_ha\b|\bha\b|smarthome|智能家居|\biot\b/.test(hint))
+      return "smarthome";
+    if (/\bvpn\b|wireguard|tailscale|zerotier|openvpn/.test(hint)) return "lock";
+    if (/\bnas\b|storage|disk|samba|file|存储|共享/.test(hint)) return "nas";
+    if (/stat|bandwidth|nlbw|traffic|统计|流量|带宽/.test(hint)) return "chart";
+    if (/control|parental|firewall|security|管控|控制|防护|安全/.test(hint))
+      return "shield";
+    if (/modem|cellular|qmodem|\b5g\b|\blte\b|蜂窝|基带/.test(hint))
+      return "modem";
+    if (/\bqos\b|\bsqm\b|流控/.test(hint)) return "gauge";
+    if (/quick|wizard|guide|向导/.test(hint)) return "compass";
+    if (/download|aria2|transmission|qbittorrent|下载/.test(hint))
+      return "download";
+    if (/terminal|ttyd|console|终端/.test(hint)) return "terminal";
+    if (/proxy|clash|passwall|bypass|代理/.test(hint)) return "plane";
+    if (/service|app|plugin|服务/.test(hint)) return "layers";
+    return "box";
+  }
   const menuURL = (a) =>
     a &&
     a.hasAttribute("href") &&
@@ -911,7 +992,7 @@
     const groups = [];
     items.forEach((item, idx) => {
       if (item.section === "logout") return;
-      const symbol = '<i class="nav-med">' + icon(sections[item.section] || "box", 15) + "</i>";
+      const symbol = '<i class="nav-med">' + icon(sectionIcon(item), 15) + "</i>";
       const label = symbol + "<span>" + esc(item.name) + "</span>";
       if (!item.links.length) {
         const here = isHereHref(item.href);
@@ -964,17 +1045,7 @@
           "</div></div></div>",
       );
     });
-    const find = act(
-      "menu",
-      icon("search") +
-        "<span>" +
-        t("搜索菜单", "Search") +
-        "</span><kbd>⌘ K</kbd>",
-      "nav find",
-      t("全部菜单", "All pages"),
-    );
     return (
-      find +
       '<nav class="tree" aria-label="LuCI">' +
       (groups.join("") ||
         '<a class="nav no-prefetch" href="' +
@@ -1111,12 +1182,9 @@
       navigation() +
       "</div>" +
       '<div class="spacer"></div><div class="account">' +
-      act(
-        "menu",
-        esc((document.body.dataset.solUser || "L")[0].toUpperCase()),
-        "ico",
-        t("全部菜单", "All pages"),
-      ) +
+      '<span class="ico">' +
+      esc((document.body.dataset.solUser || "L")[0].toUpperCase()) +
+      "</span>" +
       '<span class="acct-name"><b>' +
       esc(document.body.dataset.solUser || "LuCI") +
       '</b><small><i class="acct-dot"></i>' +
@@ -1132,7 +1200,7 @@
     root.innerHTML =
       '<link rel="stylesheet" href="' +
       esc(asset) +
-      '/dashboard.css?v=52"><div class="shell"><aside>' +
+      '/dashboard.css?v=58"><div class="shell"><aside>' +
       sidebar() +
       '</aside><div class="scrim" data-act="close-nav"></div><main><div class="main-inner"><header><div class="group">' +
       act("nav", icon("menu", 20), "mobile", t("菜单", "Menu")) +
@@ -1842,11 +1910,15 @@
   const serviceState = (s) =>
     s.tunnel
       ? state(s.up)
-      : s.up == null
-        ? t("未知", "Unknown")
-        : s.up
-          ? t("运行中", "Running")
-          : t("未运行", "Stopped");
+      : s.kind === "cert" || s.kind === "uci"
+        ? s.up
+          ? t("已启用", "Enabled")
+          : t("已停用", "Disabled")
+        : s.up == null
+          ? t("未知", "Unknown")
+          : s.up
+            ? t("运行中", "Running")
+            : t("未运行", "Stopped");
   const speed = (p) =>
     p.speed
       ? p.speed >= 1000
@@ -2242,8 +2314,8 @@
         '"/></svg>'
       );
     }
-    // 1b. Other Proxy / Routing Cores (Mihomo / Nikki / PassWall / HomeProxy)
-    if (/^(mihomo|nikki|passwall|passwall2|homeproxy)$/.test(nm)) {
+    // 1b. Other Proxy / Routing Cores (Mihomo / Nikki / PassWall / HomeProxy / sing-box / Xray / V2Ray)
+    if (/^(mihomo|nikki|passwall|passwall2|homeproxy|sing-box|xray|v2ray)$/.test(nm)) {
       const c1 = up ? "#8b5cf6" : dim,
         c2 = up ? "#38bdf8" : dim,
         gold = up ? "#e5be67" : dim;
@@ -2279,14 +2351,22 @@
         '"/></svg>'
       );
     }
-    // 3. AdGuard Home (sculpted shield with crisp emerald check)
-    if (nm === "adguardhome") {
+    // 3. AdGuard Home / banIP / CrowdSec (sculpted shield with crisp emerald check)
+    if (nm === "adguardhome" || nm === "banip" || nm === "crowdsec") {
+      const accent =
+        nm === "banip" || nm === "crowdsec"
+          ? up
+            ? "#fbbf24"
+            : dim
+          : up
+            ? "#34d399"
+            : dim;
       return (
         '<svg class="sil-ico hw-ico" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">' +
         '<path d="M16 3 26.5 7.4v7.8c0 6.5-4.4 11.2-10.5 13.6C9.9 26.4 5.5 21.7 5.5 15.2V7.4L16 3Z" class="m-body"/>' +
         '<path d="M16 6.2 23.6 9.4v5.8c0 4.8-3.2 8.4-7.6 10.3-4.4-1.9-7.6-5.5-7.6-10.3V9.4L16 6.2Z" class="m-glass"/>' +
         '<path d="M11.6 15.8 14.7 19l5.8-6.2" stroke="' +
-        (up ? "#34d399" : dim) +
+        accent +
         '" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
       );
     }
@@ -2382,8 +2462,8 @@
         '"/></svg>'
       );
     }
-    // 9. uhttpd / nginx (precision web globe)
-    if (nm === "uhttpd" || nm === "nginx") {
+    // 9. uhttpd / nginx / haproxy / caddy (precision web globe)
+    if (nm === "uhttpd" || nm === "nginx" || nm === "haproxy" || nm === "caddy") {
       const c1 = up ? "#38bdf8" : dim,
         c2 = up ? "#34d399" : dim;
       return (
@@ -2400,10 +2480,10 @@
         '"/></svg>'
       );
     }
-    // 10. dropbear / sshd (brushed SSH terminal console >_)
-    if (nm === "dropbear" || nm === "sshd") {
-      const c1 = up ? "#34d399" : dim,
-        c2 = up ? "#e5be67" : dim;
+    // 10. dropbear / sshd / ttyd (brushed terminal console >_)
+    if (nm === "dropbear" || nm === "sshd" || nm === "ttyd") {
+      const c1 = up ? (nm === "ttyd" ? "#38bdf8" : "#34d399") : dim,
+        c2 = up ? (nm === "ttyd" ? "#a78bfa" : "#e5be67") : dim;
       return (
         '<svg class="sil-ico hw-ico" viewBox="0 0 32 28" width="28" height="25" aria-hidden="true">' +
         '<rect x="2.5" y="4" width="27" height="20" rx="4.2" class="m-body"/>' +
@@ -2414,6 +2494,111 @@
         '<path d="M15.8 16.8h6" stroke="' +
         c2 +
         '" stroke-width="1.9" stroke-linecap="round"/></svg>'
+      );
+    }
+    // 10b. ACME (SSL certificate card with emerald lock seal)
+    if (nm === "acme") {
+      const c1 = up ? "#34d399" : dim,
+        c2 = up ? "#38bdf8" : dim;
+      return (
+        '<svg class="sil-ico hw-ico" viewBox="0 0 32 30" width="28" height="26" aria-hidden="true">' +
+        '<rect x="2.5" y="4" width="27" height="20" rx="4.2" class="m-body"/>' +
+        '<rect x="5.5" y="7" width="21" height="14" rx="2.2" class="m-glass"/>' +
+        '<path d="M8.5 11.2h8.5M8.5 15h5.8" stroke="' +
+        c2 +
+        '" stroke-width="1.7" stroke-linecap="round"/>' +
+        '<circle cx="21.2" cy="15.5" r="4.4" fill="' +
+        c1 +
+        '" fill-opacity=".22" stroke="' +
+        c1 +
+        '" stroke-width="1.6"/>' +
+        '<path d="m19.3 15.5 1.3 1.4 2.5-2.6" fill="none" stroke="' +
+        c1 +
+        '" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+      );
+    }
+    // 10c. DDNS (dynamic DNS sync emblem)
+    if (nm === "ddns") {
+      const c1 = up ? "#38bdf8" : dim,
+        c2 = up ? "#34d399" : dim;
+      return (
+        '<svg class="sil-ico hw-ico" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">' +
+        '<circle cx="16" cy="16" r="12.2" class="m-body"/>' +
+        '<circle cx="16" cy="16" r="9.2" class="m-glass"/>' +
+        '<path d="M10.5 14.2A6 6 0 0 1 21 12.6M21.5 17.8A6 6 0 0 1 11 19.4" fill="none" stroke="' +
+        c1 +
+        '" stroke-width="1.8" stroke-linecap="round"/>' +
+        '<path d="M19 10.5l2.5 2.2-3 .5M13 21.5l-2.5-2.2 3-.5" fill="none" stroke="' +
+        c2 +
+        '" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+      );
+    }
+    // 10d. frpc / frps / cloudflared / socat / miniupnpd (tunnel & port relay)
+    if (
+      nm === "frpc" ||
+      nm === "frps" ||
+      nm === "cloudflared" ||
+      nm === "socat" ||
+      nm === "miniupnpd"
+    ) {
+      const c1 = up ? "#60a5fa" : dim,
+        c2 = up ? "#a78bfa" : dim;
+      return (
+        '<svg class="sil-ico hw-ico" viewBox="0 0 32 28" width="28" height="25" aria-hidden="true">' +
+        '<rect x="2.5" y="4" width="27" height="20" rx="4.2" class="m-body"/>' +
+        '<rect x="5.5" y="7" width="21" height="14" rx="2.2" class="m-glass"/>' +
+        '<path d="M9.5 11.8h12.5m-2.6-2.4 2.8 2.4-2.8 2.4" fill="none" stroke="' +
+        c1 +
+        '" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<path d="M22.5 16.4H10m2.6-2.4-2.8 2.4 2.8 2.4" fill="none" stroke="' +
+        c2 +
+        '" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+      );
+    }
+    // 10e. SQM / MWAN3 (traffic QoS & multi-WAN equalizer)
+    if (nm === "sqm" || nm === "mwan3") {
+      const c1 = up ? "#38bdf8" : dim,
+        c2 = up ? "#34d399" : dim,
+        c3 = up ? "#fbbf24" : dim;
+      return (
+        '<svg class="sil-ico hw-ico" viewBox="0 0 32 28" width="28" height="25" aria-hidden="true">' +
+        '<rect x="2.5" y="4" width="27" height="20" rx="4.2" class="m-body"/>' +
+        '<rect x="5.5" y="7" width="21" height="14" rx="2.2" class="m-glass"/>' +
+        '<path d="M10.5 18.2V9.8M16 18.2V9.8M21.5 18.2V9.8" stroke="var(--sub)" stroke-width="1.5" stroke-linecap="round" opacity=".5"/>' +
+        '<circle cx="10.5" cy="12" r="2.1" fill="' + c1 + '"/>' +
+        '<circle cx="16" cy="15.8" r="2.1" fill="' + c2 + '"/>' +
+        '<circle cx="21.5" cy="11.5" r="2.1" fill="' + c3 + '"/></svg>'
+      );
+    }
+    // 10f. OpenVPN (encrypted VPN tunnel padlock)
+    if (nm === "openvpn") {
+      const c1 = up ? "#fb923c" : dim;
+      return (
+        '<svg class="sil-ico hw-ico" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">' +
+        '<path d="M10.5 13.5V10a5.5 5.5 0 0 1 11 0v3.5" fill="none" stroke="' +
+        c1 +
+        '" stroke-width="2.2" stroke-linecap="round"/>' +
+        '<rect x="6" y="13" width="20" height="14.5" rx="3.8" class="m-body"/>' +
+        '<rect x="8.8" y="15.8" width="14.4" height="9" rx="2" class="m-glass"/>' +
+        '<circle cx="16" cy="19.8" r="1.8" fill="' +
+        led +
+        '"/></svg>'
+      );
+    }
+    // 10g. Aria2 / Transmission / qBittorrent (download tray)
+    if (nm === "aria2" || nm === "transmission" || nm === "qbittorrent") {
+      const c1 = up ? "#34d399" : dim,
+        c2 = up ? "#38bdf8" : dim;
+      return (
+        '<svg class="sil-ico hw-ico" viewBox="0 0 32 28" width="28" height="25" aria-hidden="true">' +
+        '<rect x="2.5" y="4" width="27" height="20" rx="4.2" class="m-body"/>' +
+        '<rect x="5.5" y="7" width="21" height="14" rx="2.2" class="m-glass"/>' +
+        '<path d="M16 9.5v6.8m-3.2-2.8L16 16.8l3.2-3.3" fill="none" stroke="' +
+        c1 +
+        '" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<path d="M10.5 18.8h11" stroke="' +
+        c2 +
+        '" stroke-width="1.7" stroke-linecap="round"/></svg>'
       );
     }
     // 11. Tailscale / ZeroTier (3x3 mesh node constellation)
@@ -2441,8 +2626,8 @@
         '<path d="M3.5 16.5h24.5c-.6 4.8-4.5 7.5-11 7.5-7 0-12.5-2.6-13.5-7.5Z" class="m-body"/></svg>'
       );
     }
-    // 13. Samba / ksmbd (shared brass folder)
-    if (nm === "samba4" || nm === "ksmbd") {
+    // 13. Samba / ksmbd / vsftpd / alist (shared brass folder)
+    if (nm === "samba4" || nm === "ksmbd" || nm === "vsftpd" || nm === "alist") {
       const g = up ? "#e5be67" : dim;
       return (
         '<svg class="sil-ico hw-ico" viewBox="0 0 32 28" width="28" height="25" aria-hidden="true">' +
@@ -2808,7 +2993,7 @@
         !ranking && devMode === "rate" ? "active" : "",
       ),
       ...(hasToday
-        ? [act("by-today", t("今日", "Today"), isToday ? "active" : "")]
+        ? [act("by-today", t("流量", "Traffic"), isToday ? "active" : "")]
         : []),
       ...(data.count != null && data.count <= 2048
         ? [
@@ -2882,13 +3067,13 @@
       (ranking
         ? t("连接数", "Flows")
         : isToday
-          ? "↓ " + t("今日", "Today")
+          ? "↓ " + t("下行", "Down")
           : "↓ Mbps") +
       '</span><span class="rate">' +
       (ranking
         ? t("占比", "Share")
         : isToday
-          ? "↑ " + t("今日", "Today")
+          ? "↑ " + t("上行", "Up")
           : "↑ Mbps") +
       '</span><span class="act-h">' +
       t("静态租约", "Static") +
@@ -2915,10 +3100,15 @@
             ? t("按源 IPv4 连接排行 · ", "Source IPv4 flows · ") +
               time(rankingTime)
             : hasToday
-              ? t(
-                  "已联动流量统计 · 含全部有线/无线终端与 IPv6 双栈地址",
-                  "Synced with Solstice Traffic · full wired/Wi-Fi & IPv6 inventory",
-                )
+              ? isToday
+                ? t(
+                    "已联动流量统计 · 展示各终端今日累计上下行流量",
+                    "Synced with Solstice Traffic · showing today's cumulative down/up bytes",
+                  )
+                : t(
+                    "已联动流量统计 · 含全部有线/无线终端与 IPv6 双栈地址",
+                    "Synced with Solstice Traffic · full wired/Wi-Fi & IPv6 inventory",
+                  )
               : !available(3)
                 ? t("已展示全部活动租约与邻居表终端", "Showing all active leases & neighbors")
                 : t(
@@ -2938,21 +3128,46 @@
           passwall: "PassWall",
           passwall2: "PassWall 2",
           homeproxy: "HomeProxy",
+          "sing-box": "sing-box",
+          xray: "Xray",
+          v2ray: "V2Ray",
           smartdns: "SmartDNS",
           adguardhome: "AdGuard Home",
           mosdns: "MosDNS",
           "solstice-traffic": t("流量统计", "Solstice Traffic"),
+          sqm: "SQM",
+          mwan3: "MWAN3",
+          miniupnpd: "UPnP",
           dnsmasq: "Dnsmasq",
           odhcpd: "odhcpd",
           tailscale: "Tailscale",
           zerotier: "ZeroTier",
+          openvpn: "OpenVPN",
+          frpc: "frpc",
+          frps: "frps",
+          cloudflared: "Cloudflared",
+          socat: "Socat",
+          acme: "ACME",
+          ddns: "DDNS",
           dockerd: "Docker",
           samba4: "Samba",
           ksmbd: "ksmbd",
-          sysntpd: t("时间同步", "Time sync"),
+          vsftpd: "vsftpd",
+          alist: "AList",
+          aria2: "Aria2",
+          transmission: "Transmission",
+          qbittorrent: "qBittorrent",
+          banip: "banIP",
+          crowdsec: "CrowdSec",
+          haproxy: "HAProxy",
+          caddy: "Caddy",
           nginx: "Nginx",
           uhttpd: "uHTTPd",
+          ttyd: "ttyd",
           dropbear: "Dropbear",
+          sshd: "OpenSSH",
+          sysntpd: t("时间同步", "Time sync"),
+          chronyd: "Chrony",
         }[s.name] || s.name;
   const serviceRole = (s) =>
     s.tunnel
@@ -2964,21 +3179,46 @@
           passwall: t("代理分流", "Proxy"),
           passwall2: t("代理分流", "Proxy"),
           homeproxy: t("代理分流", "Proxy"),
+          "sing-box": t("代理内核", "Proxy core"),
+          xray: t("代理内核", "Proxy core"),
+          v2ray: t("代理内核", "Proxy core"),
           smartdns: t("DNS 解析", "DNS resolver"),
           adguardhome: t("去广告 DNS", "DNS filter"),
           mosdns: t("DNS 分流", "DNS router"),
           "solstice-traffic": t("内核统计", "Traffic"),
+          sqm: t("队列流控", "Traffic QoS"),
+          mwan3: t("多线均衡", "Multi-WAN"),
+          miniupnpd: t("端口映射", "Port mapping"),
           dnsmasq: "DHCP / DNS",
           odhcpd: "DHCPv6",
           tailscale: "Mesh VPN",
           zerotier: "Mesh VPN",
+          openvpn: "VPN",
+          frpc: t("内网穿透", "Tunnel client"),
+          frps: t("穿透服务", "Tunnel server"),
+          cloudflared: t("零信任隧道", "CF Tunnel"),
+          socat: t("端口转发", "Port relay"),
+          acme: t("SSL 证书", "SSL certs"),
+          ddns: t("动态域名", "Dynamic DNS"),
           dockerd: t("容器引擎", "Containers"),
           samba4: t("文件共享", "SMB share"),
           ksmbd: t("内核共享", "SMB share"),
-          sysntpd: "NTP",
+          vsftpd: t("FTP 服务", "FTP server"),
+          alist: t("网盘聚合", "Cloud drive"),
+          aria2: t("离线下载", "Downloader"),
+          transmission: t("BT 下载", "BitTorrent"),
+          qbittorrent: t("BT 下载", "BitTorrent"),
+          banip: t("IP 防护", "IP blocklist"),
+          crowdsec: t("入侵防御", "IPS engine"),
+          haproxy: t("负载均衡", "Load balancer"),
+          caddy: t("反向代理", "Reverse proxy"),
           nginx: t("Web 服务", "Web server"),
           uhttpd: t("Web 服务", "Web server"),
+          ttyd: t("网页终端", "Web terminal"),
           dropbear: "SSH",
+          sshd: "SSH",
+          sysntpd: "NTP",
+          chronyd: "NTP",
         }[s.name] || "procd";
   function serviceHref(s) {
     const items = collectMenuItems();
@@ -2999,10 +3239,36 @@
       adguardhome: /\/services\/adguardhome\b/,
       mosdns: /\/services\/mosdns\b/,
       "solstice-traffic": /\/status\/solstice_traffic\b/,
-      dockerd: /\/docker\/overview\b|\/docker\/containers\b|\/services\/docker\b/,
+      sqm: /\/network\/sqm\b/,
+      mwan3: /\/network\/mwan/,
+      miniupnpd: /\/services\/upnp\b/,
       dnsmasq: /\/network\/dhcp\b/,
+      odhcpd: /\/network\/dhcp\b/,
+      tailscale: /\/(?:services|vpn)\/tailscale\b/,
+      zerotier: /\/(?:services|vpn)\/zerotier\b/,
+      openvpn: /\/(?:services|vpn)\/openvpn\b/,
+      frpc: /\/services\/frp/,
+      frps: /\/services\/frp/,
+      cloudflared: /\/services\/cloudflared\b/,
+      socat: /\/(?:network|services)\/socat\b/,
+      acme: /\/services\/acme\b|\/acme\b/,
+      ddns: /\/services\/ddns\b/,
+      dockerd: /\/docker\/overview\b|\/docker\/containers\b|\/services\/docker\b/,
+      samba4: /\/(?:services|nas)\/samba/,
+      ksmbd: /\/(?:services|nas)\/ksmbd\b/,
+      alist: /\/(?:services|nas)\/alist\b/,
+      aria2: /\/(?:services|nas)\/aria2\b/,
+      transmission: /\/(?:services|nas)\/transmission\b/,
+      qbittorrent: /\/(?:services|nas)\/qbittorrent\b/,
+      banip: /\/services\/banip\b/,
+      haproxy: /\/services\/haproxy\b/,
+      nginx: /\/services\/nginx\b/,
       uhttpd: /\/services\/uhttpd\b/,
+      ttyd: /\/(?:system|services)\/ttyd\b/,
       dropbear: /\/system\/admin\b/,
+      sshd: /\/system\/admin\b/,
+      sysntpd: /\/system\/system\b/,
+      chronyd: /\/system\/system\b/,
     };
     const re = map[s.name];
     return re ? findPath(re) : null;
@@ -3021,12 +3287,15 @@
       (visible.length
         ? '<div class="svc-grid">' +
           visible
-            .slice(0, 12)
             .map((s) => {
               const href = serviceHref(s);
               const meta = s.tunnel
                 ? t("接口", "Interface")
-                : fmt(s.instances) + t(" 实例", " inst");
+                : s.kind === "cert"
+                  ? fmt(s.instances) + t(" 本证书", " certs")
+                  : s.kind === "uci"
+                    ? fmt(s.instances) + t(" 项规则", " rules")
+                    : fmt(s.instances) + t(" 实例", " inst");
               const body =
                 '<span class="ico hw-slot">' +
                 hwServiceSvg(s) +
@@ -3056,16 +3325,7 @@
                   );
             })
             .join("") +
-          "</div>" +
-          (visible.length > 12
-            ? act(
-                "services",
-                t("查看全部 ", "View all ") +
-                  visible.length +
-                  t(" 项服务 ›", " services ›"),
-                "card-more",
-              )
-            : "")
+          "</div>"
         : act("services", t("选择监测服务 ›", "Select services ›")))
     );
   }
@@ -5046,7 +5306,6 @@
     document.body.classList.add("sol-active");
     host.hidden = false;
     document.addEventListener("solstice-appearance", appearance);
-    document.addEventListener("keydown", search);
     document.addEventListener("visibilitychange", () => {
       if (!document.hidden && !paused) refresh();
     });

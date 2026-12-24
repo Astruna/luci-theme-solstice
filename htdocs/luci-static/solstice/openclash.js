@@ -636,7 +636,19 @@
     deck.classList.toggle("stopped", known && !running);
     deck.classList.toggle("busy", state.busy || !known);
     $("#coreState").textContent = !known ? t("检测中…", "Loading…") : running ? t("运行中", "Running") : t("已停止", "Stopped");
-    $("#powerSwitch").classList.toggle("off", !running);
+    const pw = $("#powerSwitch");
+    if (pw) {
+      pw.classList.toggle("off", !running);
+      pw.setAttribute("aria-pressed", String(running));
+      const pwLbl = $("#powerLbl");
+      if (pwLbl) {
+        pwLbl.textContent = !known
+          ? t("检测中", "Loading")
+          : running
+            ? t("已开启", "Enabled")
+            : t("已关闭", "Stopped");
+      }
+    }
 
     const opVer = state.versions?.oplv || document.getElementById("plugin-version-text")?.textContent?.trim() || "OpenClash";
     const coreVer = s.core_type ? "Mihomo " + s.core_type : "Mihomo";
@@ -1045,7 +1057,7 @@
         : `<button type="button" class="dev-av" data-dev="${idx}" title="${esc(d.name)}" aria-label="${esc(d.name)}"><img src="${esc(d.img)}" alt="${esc(d.name)}" loading="lazy" referrerpolicy="no-referrer"><span>${esc(d.name[0].toUpperCase())}</span></button>`,
     ).join("");
     root.innerHTML = `
-      <link rel="stylesheet" href="${esc(media)}/openclash.css?v=51">
+      <link rel="stylesheet" href="${esc(media)}/openclash.css?v=58">
       <div class="grid">
         <div class="notice-strip" id="noticeStrip" hidden>
           <span class="chip blue" style="padding:2px 7px;font-size:11px;">${t("公告", "Notice")}</span>
@@ -1072,6 +1084,11 @@
               </div>
             </div>
             <div class="hero-controls">
+              <button type="button" class="pill-btn power-toggle" id="powerSwitch" data-act="toggle-power" aria-pressed="false" title="${t("点击开启或关闭 OpenClash", "Toggle OpenClash")}">
+                <span class="pw-track" aria-hidden="true"></span>
+                <span class="pw-lbl" id="powerLbl">${t("检测中", "Loading")}</span>
+              </button>
+              <span class="hero-sep" aria-hidden="true"></span>
               <button type="button" class="pill-btn primary" data-act="restart">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0 2 5.3M20 4v7h-7"/></svg>
                 <span>${t("重启内核", "Restart")}</span>
@@ -1080,7 +1097,6 @@
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--purple)" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h10M4 17h13"/></svg>
                 <span>${t("覆写模块", "Overwrite")}</span>
               </button>
-              <button type="button" class="big-switch" id="powerSwitch" data-act="toggle-power" title="${t("启停 OpenClash", "Toggle OpenClash")}"></button>
             </div>
           </div>
           <div class="hero-dock" id="heroDock"></div>

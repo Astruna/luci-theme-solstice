@@ -86,10 +86,11 @@ Most LuCI themes suffer from harsh white/black flashes on every menu switch beca
 
 ### Modern System Overview Dashboard
 - **Hero Summary Strip**: Primary WAN status, IPv6 Prefix Delegation (`/xx PD`), multi-upstream badge, dual-stack client count, and uptime — plus a clickable **`Live · xx ms`** pause/resume capsule in the top bar.
-- **Real-Time Throughput & System Health**: Live WAN waveform, color-coded thermal pill (`< 65°C` / `65–79°C` / `≥ 80°C`), RAM + cache dual-tone bar, conntrack meter, multi-mount storage bars, and optional integration with [`luci-app-solstice-traffic`](../luci-app-solstice-traffic).
+- **Real-Time Throughput & System Health**: Live WAN waveform, color-coded thermal pill (`< 65°C` / `65–79°C` / `≥ 80°C`), RAM + cache dual-tone bar, conntrack meter, and multi-mount storage bars.
+  > **Note on Traffic Statistics & Split Breakdown**: Today's cumulative device traffic (`Traffic` view) and the 3-way Direct / Proxy / Other split bar on Overview are powered by the optional companion plugin **[`luci-app-solstice-traffic`](https://github.com/Astruna/luci-app-solstice-traffic)**. When the plugin is not installed, those elements stay hidden automatically.
 - **Hardware Faceplate Ports, Wi-Fi & WireGuard**: Realistic dual-LED RJ45 faceplate (solid power LED, real byte-delta blinking activity LED, live per-port rate & speed downgrade alert), harmonized tri-band Wi-Fi tiles, and native `luci.wireguard` tunnel/peer cards with anti-orphan layout.
 - **Adaptive Multi-Upstream Card**: Automatically discovers all WAN/backup/modem uplinks and pairs IPv6 companions (`wan` + `wan6`); renders a clean 2-column view for single-WAN routers and stacked uplink modules for multi-WAN setups.
-- **12-Col Core Services & Full-Width Devices**: Direct-jump service tiles + unconstrained full-width device inventory with live search, Wired / Wi-Fi / IPv6 / Weak filters, 9 hardware-silhouette device icons, dedicated IPv6 address lines, and **one-click "Make Static" DHCP lease binding** via native UCI RPC.
+- **12-Col Core Services & Full-Width Devices**: Direct-jump service tiles (45+ common OpenWrt services including OpenClash, SmartDNS, AdGuard Home, ACME, DDNS, Docker, WireGuard, Tailscale, etc.) + unconstrained full-width device inventory with live search, Wired / Wi-Fi / IPv6 / Weak filters, 16 hardware-silhouette device icons (including NAS & servers), dedicated IPv6 address lines, and **one-click "Make Static" DHCP lease binding** via native UCI RPC.
 
 ### Non-Invasive Plugin Adaptation & Settings
 - Built-in **System → Solstice Settings** (`/etc/config/solstice`, preserved across upgrades via `conffiles`) to toggle:

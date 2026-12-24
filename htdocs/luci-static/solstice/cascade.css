@@ -650,6 +650,9 @@ html[data-darkmode="true"] .sol-bm-night {
 }
 
 .sol-boot-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
   flex: 1;
   min-height: 0;
   overflow: hidden;
@@ -1318,6 +1321,14 @@ body.sol-overview [data-indicator="poll-status"] {
   margin: 0 0 12px;
   padding: 0 0 10px;
   border-bottom: 1px solid var(--sol-line);
+}
+
+#maincontent fieldset.cbi-section > legend {
+  float: left;
+}
+
+#maincontent fieldset.cbi-section > legend + * {
+  clear: both;
 }
 
 #maincontent .cbi-map-descr {
@@ -2737,13 +2748,52 @@ html[data-darkmode="true"] .cbi-page-actions {
 
 .tr.table-titles > .th,
 .tr.cbi-section-table-titles > .th {
-  padding: 9px 12px;
-  font-size: 11.5px;
+  padding: 10px 12px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--sol-sub);
   border-top: none;
   border-bottom: 1px solid var(--sol-line);
   vertical-align: middle;
+  white-space: nowrap;
+}
+
+#view > .table .tr.table-titles > .th:first-child,
+#view > table.table .tr.table-titles > .th:first-child,
+#view > div:not(.cbi-section):not(.cbi-map) > table.table .tr.table-titles > .th:first-child,
+#view [data-tab] > .table .tr.table-titles > .th:first-child,
+#view [data-tab] > table.table .tr.table-titles > .th:first-child,
+.cbi-map > table.table .tr.table-titles > .th:first-child {
+  border-top-left-radius: 18px;
+}
+
+#view > .table .tr.table-titles > .th:last-child,
+#view > table.table .tr.table-titles > .th:last-child,
+#view > div:not(.cbi-section):not(.cbi-map) > table.table .tr.table-titles > .th:last-child,
+#view [data-tab] > .table .tr.table-titles > .th:last-child,
+#view [data-tab] > table.table .tr.table-titles > .th:last-child,
+.cbi-map > table.table .tr.table-titles > .th:last-child {
+  border-top-right-radius: 18px;
+}
+
+/* Status -> Processes table polish */
+[data-page="admin-status-processes"] #view > table.table .td:nth-child(1),
+[data-page="admin-status-processes"] #view > table.table .td:nth-child(2),
+[data-page="admin-status-processes"] #view > table.table .td:nth-child(4),
+[data-page="admin-status-processes"] #view > table.table .td:nth-child(5) {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+[data-page="admin-status-processes"] #view > table.table .td:nth-child(3) {
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  min-width: 180px;
+}
+
+[data-page="admin-status-processes"] #view > table.table .td:last-child {
+  white-space: nowrap;
+  text-align: right;
 }
 
 .cbi-section .tr.table-titles > .th:first-child,
@@ -5211,7 +5261,10 @@ html:not([data-sol-oc-style="0"]) body .oc .oc-usage-help-float:hover {
   border-radius: 12px;
   background: var(--sol-soft);
   border: 1px solid var(--sol-line);
+  width: 100%;
   max-width: 680px;
+  box-sizing: border-box;
+  min-width: 0;
 }
 
 .sol-upd-head {
@@ -5294,6 +5347,8 @@ html:not([data-sol-oc-style="0"]) body .oc .oc-usage-help-float:hover {
   font-size: 13px;
   line-height: 1.5;
   color: var(--sol-muted);
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .sol-upd-notes {
@@ -5618,10 +5673,13 @@ body:has(.sol-login-stage) > footer {
   position: fixed;
   inset: 0;
   z-index: 20;
-  display: grid;
-  place-items: center;
-  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
   overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   background: var(--sol-login-bg);
   color: var(--sol-ink);
   font-family: var(--font-sans);
@@ -5708,6 +5766,8 @@ html[data-darkmode="true"] .sol-login-mode {
   z-index: 2;
   width: 100%;
   max-width: 416px;
+  margin: auto 0;
+  flex-shrink: 0;
   border-radius: 24px;
   background:
     radial-gradient(ellipse 75% 44% at 12% 0%, rgba(40, 100, 207, 0.08), transparent 70%),
@@ -5937,17 +5997,73 @@ html[data-darkmode="true"] .sol-login-err {
   border-radius: 50%;
   background: currentColor;
 }
-@media (max-width: 520px) {
+@media (max-width: 680px) {
   .sol-login-stage {
-    padding: 16px;
+    padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
   }
   .sol-login-tools {
-    top: 14px;
-    right: 14px;
+    position: relative;
+    top: auto;
+    right: auto;
+    width: 100%;
+    max-width: 416px;
+    justify-content: flex-end;
+    margin: 0 0 12px;
+    flex-shrink: 0;
+  }
+  .sol-login-mode {
+    height: 36px;
+    padding: 0 13px;
+    font-size: 13px;
   }
   .sol-login-card {
-    padding: 24px 22px 20px;
-    border-radius: 20px;
+    margin: auto 0;
+    padding: 24px 20px 20px;
+    border-radius: 22px;
+  }
+  .sol-login-head {
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .sol-login-emblem {
+    width: 42px;
+    height: 42px;
+    border-radius: 13px;
+  }
+  .sol-login-id h1 {
+    font-size: 19px;
+  }
+  .sol-login-id p {
+    font-size: 12px;
+  }
+  .sol-login-field {
+    margin-bottom: 14px;
+  }
+  .sol-login-field label {
+    font-size: 13px;
+  }
+  .sol-login-stage .sol-input-wrap input {
+    height: 46px !important;
+    min-height: 46px !important;
+    font-size: 16px !important;
+    padding: 0 44px 0 40px !important;
+    border-radius: 13px !important;
+  }
+  .sol-eye-btn {
+    right: 6px;
+    width: 36px;
+    height: 36px;
+  }
+  .sol-login-submit {
+    height: 46px;
+    font-size: 15.5px;
+    border-radius: 13px !important;
+  }
+  .sol-login-foot {
+    margin-top: 18px;
+    padding-top: 13px;
+    flex-wrap: wrap;
+    gap: 6px 10px;
   }
 }
 

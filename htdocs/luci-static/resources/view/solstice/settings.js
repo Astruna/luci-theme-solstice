@@ -7,6 +7,8 @@
 
 const UPDATER_BIN = '/usr/libexec/solstice/update.sh';
 const REPO_URL = 'https://github.com/Astruna/luci-theme-solstice';
+const TRAFFIC_UPDATER_BIN = '/usr/libexec/solstice-traffic/update.sh';
+const TRAFFIC_REPO_URL = 'https://github.com/Astruna/luci-app-solstice-traffic';
 
 function parseExecJson(res) {
 	const raw = (res && typeof res.stdout === 'string') ? res.stdout.trim() : '';
@@ -27,13 +29,19 @@ return view.extend({
 		const uciP = uci.load('solstice').catch(() => {
 			if (uci.state?.values) uci.state.values.solstice = {};
 		});
-		const verP = (typeof fs !== 'undefined' && fs && typeof fs.exec === 'function')
-			? fs.exec(UPDATER_BIN, ['version']).then((res) => parseExecJson(res)).catch(() => null)
-			: Promise.resolve(null);
-		return Promise.all([uciP, verP]).then(([, verInfo]) => verInfo);
+		const execJson = (bin) =>
+			(typeof fs !== 'undefined' && fs && typeof fs.exec === 'function')
+				? fs.exec(bin, ['version']).then((res) => parseExecJson(res)).catch(() => null)
+				: Promise.resolve(null);
+		return Promise.all([uciP, execJson(UPDATER_BIN), execJson(TRAFFIC_UPDATER_BIN)])
+			.then(([, verInfo, trafficVerInfo]) => ({ verInfo, trafficVerInfo }));
 	},
 
-	render(verInfo) {
+	render(loaded) {
+		const verInfo = loaded && loaded.verInfo ? loaded.verInfo : loaded;
+		const trafficVerInfo = loaded && loaded.trafficVerInfo && loaded.trafficVerInfo.ok
+			? loaded.trafficVerInfo
+			: null;
 		if (!uci.get('solstice', 'main')) {
 			uci.add('solstice', 'solstice', 'main');
 		}
@@ -134,10 +142,10 @@ return view.extend({
 		this._optPoll.write = (sid, val) => uci.set('solstice', sid, 'poll_interval', val || '5');
 
 		// Section 2: Version & GitHub One-Click Update (mounted outside form.Map so Save/Reset never wipes upgrade state)
-		const renderUpdaterSection = () => {
-			const curVer = (verInfo && verInfo.current) ? verInfo.current : '0.1.0';
-			const pkgMgr = (verInfo && verInfo.pkg_mgr) ? verInfo.pkg_mgr : 'opkg';
-			const repoUrl = (verInfo && verInfo.repo_url) ? verInfo.repo_url : REPO_URL;
+		const renderUpdaterRow = ({ title, desc, bin, defaultRepo, info }) => {
+			const curVer = (info && info.current) ? info.current : '0.1.0';
+			const pkgMgr = (info && info.pkg_mgr) ? info.pkg_mgr : 'opkg';
+			const repoUrl = (info && info.repo_url) ? info.repo_url : defaultRepo;
 
 			const state = { busy: false, reloading: false, check: null };
 
@@ -218,7 +226,7 @@ return view.extend({
 				setBadge('busy', t('检查中…', 'Checking…'));
 				msgEl.textContent = t('正在从 GitHub 获取最新版本信息…', 'Fetching latest release metadata from GitHub…');
 
-				return fs.exec(UPDATER_BIN, ['check']).then((res) => {
+				return fs.exec(bin, ['check']).then((res) => {
 					const data = parseExecJson(res);
 					if (!data || !data.ok) {
 						const errMsg = (data && data.error) || (res && res.stderr && res.stderr.trim()) ||
@@ -264,7 +272,7 @@ return view.extend({
 					'Downloading from GitHub, verifying SHA256, and installing. Please keep this page open…'
 				);
 
-				return fs.exec(UPDATER_BIN, ['upgrade']).then((res) => {
+				return fs.exec(bin, ['upgrade']).then((res) => {
 					const data = parseExecJson(res);
 					if (!data || !data.ok) {
 						const errMsg = (data && data.error) || (res && res.stderr && res.stderr.trim()) ||
@@ -294,38 +302,61 @@ return view.extend({
 				});
 			};
 
-			return E('fieldset', { class: 'cbi-section' }, [
-				E('legend', {}, [t('版本与更新', 'Version & Updates')]),
-				E('div', { class: 'cbi-value' }, [
-					E('label', { class: 'cbi-value-title' }, [t('GitHub 在线更新', 'GitHub Updates')]),
-					E('div', { class: 'cbi-value-field' }, [
-						E('div', { class: 'sol-upd-card' }, [
-							E('div', { class: 'sol-upd-head' }, [
-								E('div', { class: 'sol-upd-meta' }, [
-									E('span', { class: 'sol-upd-ver' }, ['v' + curVer]),
-									E('span', { class: 'sol-upd-mgr' }, [pkgMgr]),
-									badgeEl,
-									E('a', {
-										class: 'sol-upd-link',
-										href: repoUrl,
-										target: '_blank',
-										rel: 'noopener noreferrer'
-									}, ['GitHub ↗'])
-								]),
-								E('div', { class: 'sol-upd-actions' }, [checkBtn, upgradeBtn])
+			return E('div', { class: 'cbi-value' }, [
+				E('label', { class: 'cbi-value-title' }, [title]),
+				E('div', { class: 'cbi-value-field' }, [
+					E('div', { class: 'sol-upd-card' }, [
+						E('div', { class: 'sol-upd-head' }, [
+							E('div', { class: 'sol-upd-meta' }, [
+								E('span', { class: 'sol-upd-ver' }, ['v' + curVer]),
+								E('span', { class: 'sol-upd-mgr' }, [pkgMgr]),
+								badgeEl,
+								E('a', {
+									class: 'sol-upd-link',
+									href: repoUrl,
+									target: '_blank',
+									rel: 'noopener noreferrer'
+								}, ['GitHub ↗'])
 							]),
-							msgEl,
-							notesWrap,
-							logEl
+							E('div', { class: 'sol-upd-actions' }, [checkBtn, upgradeBtn])
 						]),
-						E('div', { class: 'cbi-value-description' }, [
-							t(
-								'直接从 GitHub Releases 检查最新版本并校验 SHA256 后升级；当前主题设置会被自动保留。',
-								'Check GitHub Releases directly and upgrade with SHA256 verification. Your Solstice settings are preserved automatically.'
-							)
-						])
-					])
+						msgEl,
+						notesWrap,
+						logEl
+					]),
+					E('div', { class: 'cbi-value-description' }, [desc])
 				])
+			]);
+		};
+
+		const renderUpdaterSection = () => {
+			const rows = [
+				renderUpdaterRow({
+					title: t('Solstice 主题', 'Solstice Theme'),
+					desc: t(
+						'直接从 GitHub Releases 检查最新版本并校验 SHA256 后升级；当前主题设置会被自动保留。',
+						'Check GitHub Releases directly and upgrade with SHA256 verification. Your Solstice settings are preserved automatically.'
+					),
+					bin: UPDATER_BIN,
+					defaultRepo: REPO_URL,
+					info: verInfo
+				})
+			];
+			if (trafficVerInfo) {
+				rows.push(renderUpdaterRow({
+					title: t('Solstice 流量统计', 'Solstice Traffic'),
+					desc: t(
+						'检测到已安装配套流量统计插件，可在此一键更新（也可在流量统计页顶部版本胶囊中更新）；历史流量数据会自动保留。',
+						'Companion traffic plugin detected. Upgrade here or via the version pill on the Traffic Statistics page; historical data is preserved automatically.'
+					),
+					bin: TRAFFIC_UPDATER_BIN,
+					defaultRepo: TRAFFIC_REPO_URL,
+					info: trafficVerInfo
+				}));
+			}
+			return E('div', { class: 'cbi-section' }, [
+				E('h3', {}, [t('版本与更新', 'Version & Updates')]),
+				E('div', { class: 'cbi-section-node' }, rows)
 			]);
 		};
 
