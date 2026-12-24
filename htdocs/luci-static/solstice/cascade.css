@@ -525,10 +525,14 @@ html[data-sol-boot] body > :is(header, #maincontent, footer),
   display: none !important;
 }
 
-/* Keep #solstice-host laid out (visibility: hidden instead of display: none) once dashboard.css
-   finishes loading, so Shadow DOM styles, sidebar width, and tree.scrollTop settle BEFORE reveal()! */
-html[data-sol-boot] #solstice-host:not([hidden]) {
+/* Keep #solstice-host laid out during loading (data-sol-boot="1"), then flip to
+   visibility:visible during data-sol-boot="paint" so Blink paints & uploads all GPU
+   tiles BEHIND ::view-transition-old(root) / #sol-wait before the curtain lifts! */
+html[data-sol-boot="1"] #solstice-host:not([hidden]) {
   visibility: hidden !important;
+}
+
+html[data-sol-boot] #solstice-host:not([hidden]) {
   pointer-events: none !important;
 }
 

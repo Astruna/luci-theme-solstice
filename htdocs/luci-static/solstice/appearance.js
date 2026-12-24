@@ -22,6 +22,21 @@
   // A slow response never changes the selected view.
   if (root.dataset.solShell === "1") {
     root.dataset.solBoot = "1";
+    window.__solVT = null;
+    window.addEventListener("pagereveal", (ev) => {
+      if (ev && ev.viewTransition) {
+        if (!root.dataset.solBoot) {
+          try {
+            ev.viewTransition.skipTransition();
+          } catch {}
+          return;
+        }
+        window.__solVT = ev.viewTransition;
+        ev.viewTransition.finished.finally(() => {
+          if (window.__solVT === ev.viewTransition) window.__solVT = null;
+        });
+      }
+    });
     // Pre-hide legacy OpenClash main cards before <body> parses to prevent first-frame flash
     try {
       const p = location.pathname.replace(/\/+$/, "");

@@ -215,13 +215,15 @@ function mock() {
         const ready = !!host?.shadowRoot
           ?.querySelector(".summary")
           ?.getClientRects().length;
+        const prePaint = document.documentElement.dataset.solBoot === "paint";
         if (
-          placeholders === ready ||
+          (!placeholders && !ready) ||
+          (placeholders && ready && !prePaint) ||
           document.querySelector("body > header")?.getClientRects().length ||
           document.documentElement.dataset.darkmode !== "true"
         )
           window.flashFrames.push(performance.now());
-        if (ready) return;
+        if (ready && !placeholders) return;
       }
       requestAnimationFrame(watch);
     };
@@ -813,6 +815,7 @@ function mock() {
     assert(!(await page.locator("#solstice-host").isVisible()));
     await page.evaluate(() => window.releaseInfo());
     await page.locator(".summary").waitFor();
+    await page.locator("#sol-wait").waitFor({ state: "detached", timeout: 1000 });
     assert(!(await page.locator("#sol-wait").isVisible()));
     await page.evaluate(
       () => new Promise((resolve) => requestAnimationFrame(() => resolve())),

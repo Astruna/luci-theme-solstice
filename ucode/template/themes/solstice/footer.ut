@@ -31,11 +31,11 @@
 			<ul class="breadcrumb pull-right" id="modemenu" style="display:none"></ul>
 		</footer>
 		{% if (route_path == 'admin/status/overview'): %}
-		<script src="{{ media }}/data.js?v=60" defer></script>
+		<script src="{{ media }}/data.js?v=61" defer></script>
 		{% endif %}
-		<script src="{{ media }}/solstice.js?v=60" defer></script>
+		<script src="{{ media }}/solstice.js?v=61" defer></script>
 		{% if (is_oc_route && sol_oc_cockpit == '1'): %}
-		<script src="{{ media }}/openclash.js?v=60" defer></script>
+		<script src="{{ media }}/openclash.js?v=61" defer></script>
 		{% endif %}
 		<script>L.require('menu-solstice')</script>
 		{% endif %}

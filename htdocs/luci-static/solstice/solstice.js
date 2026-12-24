@@ -443,7 +443,9 @@
     beginPending({ kind: "nav", label: lbl, el: linkEl || null, cancellable: true });
   }
   window.addEventListener("pageshow", () => finishPending(true));
-  const reveal = () => {
+  let revealScheduled = false;
+  let revealTimer = 0;
+  const reveal = (force) => {
     waiting?.disconnect();
     waiting = null;
     document.removeEventListener("solstice-shadow-ready", onShadowReady);
@@ -451,9 +453,52 @@
     waitTimer = null;
     clearTimeout(menuGraceTimer);
     menuGraceTimer = null;
+    if (revealScheduled && !force) return;
+    if (revealTimer) {
+      clearTimeout(revealTimer);
+      revealTimer = 0;
+    }
+
+    const commitReveal = () => {
+      revealScheduled = false;
+      if (revealTimer) {
+        clearTimeout(revealTimer);
+        revealTimer = 0;
+      }
+      const wasPrePaint = page.dataset.solBoot === "paint";
+      const wasBoot = !!page.dataset.solBoot;
+      delete page.dataset.solBoot;
+      document.getElementById("sol-wait")?.remove();
+      try {
+        window.__solVT?.skipTransition?.();
+        window.__solVT = null;
+      } catch {}
+      finishPending(false);
+      const bar = document.getElementById("sol-progress");
+      if (bar && wasBoot && !bar.classList.contains("is-done")) {
+        bar.classList.add("is-done");
+        setTimeout(() => bar.classList.remove("is-done"), 420);
+      }
+      syncSubpageTitle();
+      if (host.classList.contains("is-booting")) {
+        if (wasPrePaint) {
+          host.classList.remove("is-booting");
+        } else {
+          const clearBooting = () => host.classList.remove("is-booting");
+          setTimeout(clearBooting, 50);
+          requestAnimationFrame(() => requestAnimationFrame(clearBooting));
+        }
+      }
+    };
+
     if (host.isConnected && !host.hidden) {
-      // Force synchronous Shadow DOM layout & sidebar scroll alignment while still hidden under
-      // data-sol-boot / ::view-transition-old(root), then swap atomically in the same frame.
+      // Settle duplicate title suppression, custom selects, and sidebar scroll BEFORE lifting curtain
+      syncSubpageTitle();
+      if (page.dataset.solCustomSelect !== "0") {
+        try {
+          window.solEnhanceSelects?.(main);
+        } catch {}
+      }
       void host.offsetHeight;
       const link = $('aside [aria-current="page"]');
       const tree = $("aside .tree");
@@ -467,21 +512,24 @@
         tree.scrollTop = Math.max(0, link.offsetTop - 90);
       }
     }
-    const wasBoot = page.dataset.solBoot === "1";
-    delete page.dataset.solBoot;
-    document.getElementById("sol-wait")?.remove();
-    finishPending(false);
-    const bar = document.getElementById("sol-progress");
-    if (bar && wasBoot && !bar.classList.contains("is-done")) {
-      bar.classList.add("is-done");
-      setTimeout(() => bar.classList.remove("is-done"), 420);
+
+    // Two-stage GPU pre-paint reveal: make #solstice-host visibility:visible behind
+    // ::view-transition-old(root) / #sol-wait for 1 compositor frame so Blink uploads
+    // right-pane GPU tiles before the curtain lifts (eliminates 1-frame flash on Ardia/zero-copy).
+    if (!force && page.dataset.solBoot === "1" && host.isConnected && !host.hidden) {
+      revealScheduled = true;
+      page.dataset.solBoot = "paint";
+      revealTimer = setTimeout(commitReveal, 64);
+      requestAnimationFrame(() => {
+        if (!revealScheduled) return;
+        requestAnimationFrame(() => {
+          if (revealScheduled) commitReveal();
+        });
+      });
+      return;
     }
-    syncSubpageTitle();
-    if (host.classList.contains("is-booting")) {
-      const clearBooting = () => host.classList.remove("is-booting");
-      setTimeout(clearBooting, 80);
-      requestAnimationFrame(() => requestAnimationFrame(clearBooting));
-    }
+
+    commitReveal();
   };
   function syncSubpageTitle() {
     if (!native) return;
@@ -1212,7 +1260,7 @@
     root.innerHTML =
       '<link rel="stylesheet" href="' +
       esc(asset) +
-      '/dashboard.css?v=60"><div class="shell"><aside>' +
+      '/dashboard.css?v=61"><div class="shell"><aside>' +
       sidebar() +
       '</aside><div class="scrim" data-act="close-nav"></div><main><div class="main-inner"><header><div class="group">' +
       act("nav", icon("menu", 20), "mobile", t("菜单", "Menu")) +

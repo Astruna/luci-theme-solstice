@@ -5,6 +5,9 @@ GitHub Releases and the in-page updater (`latest.json`) automatically sync relea
 
 ## [Unreleased]
 
+### Fixes / 修复
+- **Ardia / Chromium Zero-Copy Right-Pane Flash Elimination / 消除 Ardia 等零拷贝 GPU 浏览器多次切页右侧瞬闪**: Introduced a two-stage GPU pre-paint reveal (`data-sol-boot="1"` → `"paint"` → commit) so `#solstice-host` and slotted `#maincontent` finish painting & GPU tile upload behind `::view-transition-old(root)` / `#sol-wait` before lifting the curtain, settled duplicate titles & custom selects pre-reveal, and called `pagereveal`'s `viewTransition.skipTransition()` immediately on commit (cutting the +200ms dangling ViewTransition tail down to 0ms).
+
 ### Polish / 优化
 - **Non-View-Transition Boot Continuity / 非 View Transitions 浏览器切页骨架像素对齐**: Aligned `#sol-wait` left gutter (`calc(side-w + gutter)`), Day/Night sidebar glass/shadow/ambient radial glow, folded icon rail, cached real sidebar SVG icons (validated path-only), and sidebar scroll position so browsers without Cross-Document View Transitions (e.g. Ardia / CEF / Firefox) transition with minimal visual shift.
 
