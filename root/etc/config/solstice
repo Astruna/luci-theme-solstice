@@ -1,0 +1,6 @@
+config solstice 'main'
+	option openclash_cockpit '1'
+	option openclash_style '1'
+	option custom_select '1'
+	option appearance 'auto'
+	option poll_interval '5'

@@ -1,0 +1,177 @@
+{#
+ Solstice LuCI theme header (OpenWrt 25.12 ucode template).
+ Standalone Air V shell & zero-flicker appearance boot.
+-#}
+
+{%
+	import { getuid, getspnam } from 'luci.core';
+	import { cursor } from 'uci';
+
+	const boardinfo = ubus.call('system', 'board') ?? {};
+	let sol_oc_cockpit = '1';
+	let sol_oc_style = '1';
+	let sol_custom_select = '1';
+	let sol_default_mode = 'auto';
+	let sol_poll = '5';
+	try {
+		const u = cursor();
+		sol_oc_cockpit = u.get('solstice', 'main', 'openclash_cockpit') ?? '1';
+		sol_oc_style = u.get('solstice', 'main', 'openclash_style') ?? '1';
+		sol_custom_select = u.get('solstice', 'main', 'custom_select') ?? '1';
+		sol_default_mode = u.get('solstice', 'main', 'appearance') ?? 'auto';
+		sol_poll = u.get('solstice', 'main', 'poll_interval') ?? '5';
+	} catch (e) {}
+
+	const is_admin = !blank_page && ctx.authsession && ctx.path && ctx.path[0] == 'admin';
+	const route_path = join('/', ctx.path);
+	const is_overview = route_path == 'admin/status/overview';
+	const is_openclash = (route_path == 'admin/services/openclash/client' || route_path == 'admin/services/openclash') && sol_oc_cockpit == '1';
+	const is_traffic = route_path == 'admin/status/solstice_traffic';
+
+	http.prepare_content('text/html; charset=UTF-8');
+-%}
+
+<!DOCTYPE html>
+<html lang="{{ dispatcher.lang }}" data-sol-shell="{{ is_admin ? '1' : '0' }}" data-sol-oc-cockpit-en="{{ entityencode(sol_oc_cockpit, true) }}" data-sol-oc-style="{{ entityencode(sol_oc_style, true) }}" data-sol-custom-select="{{ entityencode(sol_custom_select, true) }}" data-sol-default-mode="{{ entityencode(sol_default_mode, true) }}" data-sol-poll="{{ entityencode(sol_poll, true) }}">
+	<head>
+		<meta charset="utf-8">
+        {% if (is_admin): %}
+            <style>@view-transition { navigation: auto; }</style>
+        {% endif %}
+		{% if (is_admin && ctx.authuser == 'root' && join('/', ctx.path) == 'admin/status/overview' && http.getenv('REQUEST_METHOD') == 'GET' && http.formvalue('solstice_split') == '1'): %}
+			{%
+				// Optional local helper. Never put the controller credential in the page.
+				let cpu = null;
+				try {
+					let stat = require('fs').readfile('/proc/stat', 160);
+					let m = match(stat, /^cpu[ 0-9]+/i);
+					cpu = m ? m[0] : null;
+				} catch (e) {}
+				let split = null;
+				try {
+					if (http.formvalue('clash') == '1') {
+						let vm = require('lua').create();
+						split = vm.eval('return dofile("/usr/share/ucode/luci/template/themes/solstice/split.lua")');
+					}
+				} catch (e) {}
+			%}
+			{% if (cpu): %}
+				<meta name="solstice-cpu" content="{{ cpu }}">
+			{% endif %}
+			{% if (split): %}
+				<script type="application/json" id="solstice-split">{{ split }}</script>
+			{% endif %}
+		{% endif %}
+		<title>{{ striptags(`${boardinfo.hostname ?? '?'}${(dispatched && dispatched.title) ? ` | ${_(dispatched.title)}` : ''}`) }}</title>
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<meta name="darkreader-lock">
+		<script src="{{ media }}/appearance.js?v=50"></script>
+		{% if (is_admin): %}
+		<link rel="preload" as="style" href="{{ media }}/dashboard.css?v=50">
+		{% endif %}
+		{% if (is_openclash): %}
+		<link rel="preload" as="style" href="{{ media }}/openclash.css?v=50">
+		{% endif %}
+		{% if (is_traffic): %}
+		<link rel="preload" as="style" href="/luci-static/solstice-traffic/traffic.css?v=8">
+		{% endif %}
+		<link rel="stylesheet" href="{{ media }}/cascade.css?v=50">
+		<link rel="stylesheet" media="only screen and (max-width: 854px)" href="{{ media }}/mobile.css?v=50" />
+		<link rel="icon" href="{{ media }}/logo_48.png?v=50" sizes="48x48">
+		<link rel="icon" href="{{ media }}/logo.svg?v=50" sizes="any">
+		{% if (node && node.css): %}
+		<link rel="stylesheet" href="{{ resource }}/{{ node.css }}">
+		{% endif %}
+		{% if (css): %}
+		<style title="text/css">{{ css }}</style>
+		{% endif %}
+	</head>
+
+	<body class="lang_{{ dispatcher.lang }} {{ entityencode(striptags((node && node.title) ? node.title : ''), true) }}" data-page="{{ entityencode(join('-', ctx.request_path), true) }}" data-sol-admin="{{ is_admin ? '1' : '0' }}" data-sol-hostname="{{ entityencode(striptags(boardinfo.hostname ?? 'OpenWrt'), true) }}"{% if (is_admin): %} data-sol-model="{{ entityencode(striptags(boardinfo.model ?? boardinfo.system ?? 'OpenWrt'), true) }}" data-sol-version="{{ entityencode(striptags((boardinfo.release && boardinfo.release.version) ? boardinfo.release.version : ''), true) }}" data-sol-user="{{ entityencode(ctx.authuser ?? 'LuCI', true) }}"{% endif %}>
+		{% if (is_admin): %}
+		<div id="sol-progress" aria-hidden="true"></div>
+		<div id="sol-wait" data-overview="{{ is_overview ? '1' : '0' }}" hidden>
+			<div class="sol-rail" aria-hidden="true">
+				<div class="sol-boot-id">
+					<span class="sol-boot-logo"><svg class="sol-brand-svg" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="bt_dbg" x1="10" y1="2" x2="54" y2="62" gradientUnits="userSpaceOnUse"><stop stop-color="#FAFCFF"/><stop offset=".55" stop-color="#E7F1FF"/><stop offset="1" stop-color="#CCE0FE"/></linearGradient><linearGradient id="bt_dm" x1="14" y1="18" x2="40" y2="48" gradientUnits="userSpaceOnUse"><stop stop-color="#4B93FA"/><stop offset="1" stop-color="#1E4FD6"/></linearGradient><linearGradient id="bt_dg" x1="26" y1="18" x2="50" y2="48" gradientUnits="userSpaceOnUse"><stop stop-color="#93C5FD" stop-opacity=".52"/><stop offset="1" stop-color="#3B82F6" stop-opacity=".22"/></linearGradient><linearGradient id="bt_nbg" x1="8" y1="2" x2="56" y2="62" gradientUnits="userSpaceOnUse"><stop stop-color="#6CB2FF"/><stop offset=".5" stop-color="#3574F0"/><stop offset="1" stop-color="#1F4CC2"/></linearGradient><linearGradient id="bt_nm" x1="14" y1="18" x2="40" y2="48" gradientUnits="userSpaceOnUse"><stop stop-color="#FFFFFF"/><stop offset="1" stop-color="#DBEAFE"/></linearGradient><linearGradient id="bt_ng" x1="26" y1="18" x2="50" y2="48" gradientUnits="userSpaceOnUse"><stop stop-color="#BAE6FD" stop-opacity=".62"/><stop offset="1" stop-color="#FFFFFF" stop-opacity=".26"/></linearGradient></defs><g class="sol-bm-day"><rect width="64" height="64" fill="url(#bt_dbg)"/><circle cx="26.5" cy="32" r="13.5" fill="url(#bt_dm)"/><circle cx="37.5" cy="32" r="13.5" fill="url(#bt_dg)" stroke="#FFFFFF" stroke-opacity=".82" stroke-width="1.4"/></g><g class="sol-bm-night"><rect width="64" height="64" fill="url(#bt_nbg)"/><circle cx="26.5" cy="32" r="13.5" fill="url(#bt_nm)"/><circle cx="37.5" cy="32" r="13.5" fill="url(#bt_ng)" stroke="#FFFFFF" stroke-opacity=".55" stroke-width="1.4"/></g></svg></span>
+					<div class="sol-boot-meta"><b>{{ entityencode(striptags(boardinfo.hostname ?? 'OpenWrt'), true) }}</b><small>{{ entityencode(striptags(boardinfo.model ?? boardinfo.system ?? 'OpenWrt'), true) }}{% if (boardinfo.release && boardinfo.release.version): %} · {{ entityencode(striptags(boardinfo.release.version), true) }}{% endif %}</small></div>
+				</div>
+				<div class="sol-boot-nav" id="sol-boot-nav"></div>
+				<div class="sol-boot-foot"><span class="sol-boot-av">{{ entityencode(substr(ctx.authuser ?? 'L', 0, 1), true) }}</span><b>{{ entityencode(ctx.authuser ?? 'LuCI', true) }}</b></div>
+			</div>
+			<div class="sol-preview">
+				<div class="sol-boot-head" role="status">
+					<span class="sol-boot-title">{{ entityencode(striptags((dispatched && dispatched.title) ? _(dispatched.title) : (is_overview ? _('Overview') : 'Solstice')), true) }}</span>
+					<button class="sol-boot-escape" type="button" onclick="window.solNative()">{{ _('Open LuCI') }}</button>
+				</div>
+			</div>
+		</div>
+		<script>
+		(function(){
+			var nav = document.getElementById('sol-boot-nav');
+			if (!nav) return;
+			try {
+				var parsed = JSON.parse(sessionStorage.getItem('solstice:menu_v1') || 'null');
+				var items = null;
+				if (Array.isArray(parsed)) {
+					items = parsed;
+				} else if (parsed && typeof parsed === 'object' && Array.isArray(parsed.items)) {
+					var curLang = document.documentElement.lang || '';
+					if (!curLang || !parsed.lang || parsed.lang === curLang) items = parsed.items;
+				}
+				if (!items || !items.length) return;
+				var zh = /^zh/i.test(document.documentElement.lang || navigator.language || '');
+				var cur = location.pathname.replace(/\/+$/, '');
+				var esc = function(s){ return String(s||'').replace(/[&<>"']/g, function(k){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]; }); };
+				var isHit = function(href){ try { var p = new URL(href, location.href).pathname.replace(/\/+$/, ''); return cur === p || cur.indexOf(p + '/') === 0; } catch(e){ return false; } };
+				var findBar = '<div class="sol-bn-find"><span>' + (zh ? '搜索菜单' : 'Search') + '</span><kbd>⌘ K</kbd></div>';
+				nav.innerHTML = findBar + items.filter(function(it){ return it && it.section !== 'logout'; }).map(function(it){
+					var kids = Array.isArray(it.links) ? it.links : [];
+					if (!kids.length) return '<div class="sol-bn-item' + (isHit(it.href) ? ' on' : '') + '"><i class="sol-bn-med"></i><span>' + esc(it.name) + '</span></div>';
+					var open = kids.some(function(l){ return isHit(l.href); });
+					return '<div class="sol-bn-grp' + (open ? ' open' : '') + '"><div class="sol-bn-head"><i class="sol-bn-med"></i><span>' + esc(it.name) + '</span></div>' +
+						(open ? '<div class="sol-bn-sub">' + kids.map(function(l){ return '<div class="sol-bn-leaf' + (isHit(l.href) ? ' on' : '') + '">' + esc(l.name) + '</div>'; }).join('') + '</div>' : '') + '</div>';
+				}).join('');
+			} catch(e) {}
+		})();
+		</script>
+		{% endif %}
+		<script src="{{ dispatcher.build_url('admin/translations', dispatcher.lang) }}"></script>
+		<script src="{{ resource }}/cbi.js"></script>
+		{% if (!blank_page): %}
+		<header>
+			<a class="brand no-prefetch" href="{{ dispatcher.build_url('admin/status/overview') }}">{{ striptags(boardinfo.hostname ?? '?') }}</a>
+			<ul class="nav" id="topmenu" style="display:none"></ul>
+			<div id="indicators" class="pull-right"></div>
+		</header>
+
+		<div id="maincontent" class="container">
+			{% const root_sp = getspnam('root'); if (getuid() == 0 && root_sp && root_sp.pwdp === ''): %}
+				<div class="alert-message warning">
+					<h4>{{ _('No password set!') }}</h4>
+					<p>{{ _('There is no password set on this router. Please configure a root password to protect the web interface.') }}</p>
+					{% if (dispatcher.lookup("admin/system/admin")): %}
+					  <div class="right"><a class="btn" href="{{ dispatcher.build_url("admin/system/admin") }}">{{ _('Go to password configuration...') }}</a></div>
+					{% endif %}
+				</div>
+			{% endif %}
+
+			{% if (boardinfo.rootfs_type == "initramfs"): %}
+				<div class="alert-message warning">
+					<h4>{{ _('System running in recovery (initramfs) mode.') }}</h4>
+					<p>{{ _('No changes to settings will be stored and are lost after rebooting. This mode should only be used to install a firmware upgrade') }}</p>
+					{% if (dispatcher.lookup("admin/system/flash")): %}
+					  <div class="right"><a class="btn" href="{{ dispatcher.build_url("admin/system/flash") }}">{{ _('Go to firmware upgrade...') }}</a></div>
+					{% endif %}
+				</div>
+			{% endif %}
+
+			<noscript>
+				<div class="alert-message warning">
+					<h4>{{ _('JavaScript required!') }}</h4>
+					<p>{{ _('You must enable JavaScript in your browser or LuCI will not work properly.') }}</p>
+				</div>
+			</noscript>
+
+			<div id="tabmenu" style="display:none"></div>
+		{% endif %}

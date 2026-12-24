@@ -1,0 +1,6 @@
+dist/
+drafts/
+.DS_Store
+node_modules/
+*.swp
+*.tmp

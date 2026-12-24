@@ -1,0 +1,5 @@
+#!/bin/sh
+# Register only. The administrator selects the theme in LuCI.
+d="$(mktemp -d)"
+trap 'rm -rf "$d"' EXIT
+uci -t "$d" set luci.themes.Solstice='/luci-static/solstice' && uci -t "$d" commit luci

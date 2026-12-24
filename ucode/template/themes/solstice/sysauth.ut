@@ -1,0 +1,235 @@
+{#
+ Solstice LuCI theme login page (OpenWrt 23.05+ ucode template).
+ Standalone Air V Observatory login screen — instant first paint, zero Bootstrap dependency.
+-#}
+
+{%
+	const binfo = ubus.call('system', 'board') ?? {};
+	const host_name = striptags(binfo.hostname ?? 'OpenWrt');
+	const hw_model = striptags(binfo.model ?? binfo.system ?? '');
+	const os_ver = striptags((binfo.release && binfo.release.version) ? binfo.release.version : '');
+	const os_desc = os_ver ? `OpenWrt ${os_ver}` : striptags((binfo.release && binfo.release.description) ? binfo.release.description : 'OpenWrt');
+	const sub_meta = hw_model ? `${hw_model} · ${os_desc}` : os_desc;
+	const is_zh = match(dispatcher.lang ?? '', /^zh/i) ? true : false;
+-%}
+
+{% include('header', { blank_page: true }) %}
+
+<div class="sol-login-stage">
+	<div class="sol-login-arcs" aria-hidden="true">
+		<svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" fill="none">
+			<defs>
+				<radialGradient id="sol_orb_l" cx="50%" cy="50%" r="50%">
+					<stop offset="0%" stop-color="var(--sol-orb-1)" stop-opacity="1"/>
+					<stop offset="68%" stop-color="var(--sol-orb-1)" stop-opacity="0.28"/>
+					<stop offset="100%" stop-color="var(--sol-orb-1)" stop-opacity="0"/>
+				</radialGradient>
+				<radialGradient id="sol_orb_r" cx="50%" cy="50%" r="50%">
+					<stop offset="0%" stop-color="var(--sol-orb-2)" stop-opacity="1"/>
+					<stop offset="68%" stop-color="var(--sol-orb-2)" stop-opacity="0.26"/>
+					<stop offset="100%" stop-color="var(--sol-orb-2)" stop-opacity="0"/>
+				</radialGradient>
+			</defs>
+			<!-- Architectural Dual-Orb Solstice Eclipse Motif (echoing V3 mark) -->
+			<circle cx="565" cy="445" r="390" fill="url(#sol_orb_l)"/>
+			<circle cx="875" cy="455" r="390" fill="url(#sol_orb_r)"/>
+			<circle cx="565" cy="445" r="335" stroke="var(--sol-arc-1)" stroke-width="1.15"/>
+			<circle cx="875" cy="455" r="335" stroke="var(--sol-arc-2)" stroke-width="1.15"/>
+			<circle cx="720" cy="450" r="540" stroke="var(--sol-arc-3)" stroke-width="1" stroke-dasharray="3 8"/>
+			<circle cx="315" cy="230" r="2.2" fill="var(--sol-star)"/>
+			<circle cx="1135" cy="655" r="2" fill="var(--sol-star)"/>
+			<circle cx="1065" cy="215" r="1.6" fill="var(--sol-star)"/>
+		</svg>
+	</div>
+
+	<div class="sol-login-tools">
+		<button type="button" class="sol-login-mode" id="sol-login-mode" aria-label="{{ is_zh ? '切换外观模式' : 'Switch appearance' }}">
+			<svg id="sol-mode-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+				<circle cx="12" cy="12" r="5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>
+			</svg>
+			<span id="sol-mode-lbl">{{ is_zh ? '自动外观' : 'Auto' }}</span>
+		</button>
+	</div>
+
+	<main class="sol-login-card">
+		<div class="sol-login-head">
+			<div class="sol-login-emblem" aria-hidden="true">
+				<svg class="sol-brand-svg" viewBox="0 0 64 64" aria-hidden="true">
+					<defs>
+						<linearGradient id="li_dbg" x1="10" y1="2" x2="54" y2="62" gradientUnits="userSpaceOnUse"><stop stop-color="#FAFCFF"/><stop offset=".55" stop-color="#E7F1FF"/><stop offset="1" stop-color="#CCE0FE"/></linearGradient>
+						<linearGradient id="li_dm" x1="14" y1="18" x2="40" y2="48" gradientUnits="userSpaceOnUse"><stop stop-color="#4B93FA"/><stop offset="1" stop-color="#1E4FD6"/></linearGradient>
+						<linearGradient id="li_dg" x1="26" y1="18" x2="50" y2="48" gradientUnits="userSpaceOnUse"><stop stop-color="#93C5FD" stop-opacity=".52"/><stop offset="1" stop-color="#3B82F6" stop-opacity=".22"/></linearGradient>
+						<linearGradient id="li_nbg" x1="8" y1="2" x2="56" y2="62" gradientUnits="userSpaceOnUse"><stop stop-color="#6CB2FF"/><stop offset=".5" stop-color="#3574F0"/><stop offset="1" stop-color="#1F4CC2"/></linearGradient>
+						<linearGradient id="li_nm" x1="14" y1="18" x2="40" y2="48" gradientUnits="userSpaceOnUse"><stop stop-color="#FFFFFF"/><stop offset="1" stop-color="#DBEAFE"/></linearGradient>
+						<linearGradient id="li_ng" x1="26" y1="18" x2="50" y2="48" gradientUnits="userSpaceOnUse"><stop stop-color="#BAE6FD" stop-opacity=".62"/><stop offset="1" stop-color="#FFFFFF" stop-opacity=".26"/></linearGradient>
+					</defs>
+					<g class="sol-bm-day">
+						<rect width="64" height="64" fill="url(#li_dbg)"/>
+						<circle cx="26.5" cy="32" r="13.5" fill="url(#li_dm)"/>
+						<circle cx="37.5" cy="32" r="13.5" fill="url(#li_dg)" stroke="#FFFFFF" stroke-opacity=".82" stroke-width="1.4"/>
+					</g>
+					<g class="sol-bm-night">
+						<rect width="64" height="64" fill="url(#li_nbg)"/>
+						<circle cx="26.5" cy="32" r="13.5" fill="url(#li_nm)"/>
+						<circle cx="37.5" cy="32" r="13.5" fill="url(#li_ng)" stroke="#FFFFFF" stroke-opacity=".55" stroke-width="1.4"/>
+					</g>
+				</svg>
+			</div>
+			<div class="sol-login-id">
+				<h1>{{ entityencode(host_name, true) }}</h1>
+				<p title="{{ entityencode(sub_meta, true) }}">{{ entityencode(sub_meta, true) }}</p>
+			</div>
+		</div>
+
+		{% if (fuser): %}
+		<div class="sol-login-err" role="alert">
+			<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+				<circle cx="12" cy="12" r="9"/><path d="M12 8v4m0 4h.01"/>
+			</svg>
+			<span>{{ _('Invalid username and/or password! Please try again.') }}</span>
+		</div>
+		{% endif %}
+
+		<form method="post" class="sol-login-form" id="sol-login-form">
+			<div class="sol-login-field">
+				<label for="luci_username">{{ _('Username') }}</label>
+				<div class="sol-input-wrap">
+					<span class="sol-input-ico" aria-hidden="true">
+						<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+							<circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/>
+						</svg>
+					</span>
+					<input name="luci_username" id="luci_username" type="text" autocomplete="username" value="{{ entityencode(duser, true) }}" placeholder="{{ _('Username') }}">
+				</div>
+			</div>
+
+			<div class="sol-login-field">
+				<label for="luci_password">
+					<span>{{ _('Password') }}</span>
+					<span class="sol-caps-hint" id="sol-caps-hint" hidden>{{ is_zh ? '大写锁定已开启' : 'Caps Lock is on' }}</span>
+				</label>
+				<div class="sol-input-wrap">
+					<span class="sol-input-ico" aria-hidden="true">
+						<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+							<rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+						</svg>
+					</span>
+					<input name="luci_password" id="luci_password" type="password" autocomplete="current-password" placeholder="{{ is_zh ? '输入路由器管理密码' : 'Enter router password' }}">
+					<button type="button" class="sol-eye-btn" id="sol-eye-btn" aria-label="{{ is_zh ? '显示密码' : 'Show password' }}" aria-pressed="false">
+						<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.8"/>
+						</svg>
+					</button>
+				</div>
+			</div>
+
+			<button type="submit" class="sol-login-submit" id="sol-login-submit">
+				<span class="sol-sub-lbl">{{ is_zh ? '登录控制台' : _('Log in') }}</span>
+				<svg class="sol-sub-arr" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+					<path d="M5 12h14m-5-5 5 5-5 5"/>
+				</svg>
+				<span class="sol-sub-spin" aria-hidden="true"></span>
+			</button>
+		</form>
+
+		<div class="sol-login-foot">
+			<span class="sol-sec-pill" id="sol-sec-pill">
+				<i class="sol-sec-dot"></i>
+				<span id="sol-sec-lbl">{{ is_zh ? '本地局域网连接' : 'Local Network' }}</span>
+			</span>
+			<span>Solstice · LuCI</span>
+		</div>
+	</main>
+</div>
+
+<script>
+(function(){
+	try { sessionStorage.removeItem('solstice:menu_v1'); } catch (e) {}
+	var zh = /^zh/i.test(document.documentElement.lang || navigator.language || '');
+	var pw = document.getElementById('luci_password');
+	var usr = document.getElementById('luci_username');
+	var form = document.getElementById('sol-login-form');
+	var btn = document.getElementById('sol-login-submit');
+	var eye = document.getElementById('sol-eye-btn');
+	var caps = document.getElementById('sol-caps-hint');
+	var modeBtn = document.getElementById('sol-login-mode');
+	var modeLbl = document.getElementById('sol-mode-lbl');
+	var modeIco = document.getElementById('sol-mode-ico');
+	var secPill = document.getElementById('sol-sec-pill');
+	var secLbl = document.getElementById('sol-sec-lbl');
+
+	if (location.protocol === 'https:') {
+		secPill && secPill.classList.add('is-tls');
+		if (secLbl) secLbl.textContent = zh ? 'HTTPS 安全连接' : 'HTTPS Encrypted';
+	} else if (secLbl) {
+		secLbl.textContent = zh ? '本地局域网连接' : 'Local Network';
+	}
+
+	if (pw && usr && usr.value) pw.focus();
+	else if (usr) usr.focus();
+
+	function syncMode() {
+		var m = document.documentElement.dataset.solMode || 'auto';
+		var dark = document.documentElement.dataset.darkmode === 'true';
+		var labels = zh
+			? { auto: '自动外观', day: '日间模式', night: '夜间模式' }
+			: { auto: 'Auto', day: 'Light', night: 'Dark' };
+		if (modeLbl) modeLbl.textContent = labels[m] || labels.auto;
+		if (modeIco) {
+			if (m === 'auto') {
+				modeIco.innerHTML = '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor"/>';
+			} else if (dark || m === 'night') {
+				modeIco.innerHTML = '<path d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z"/>';
+			} else {
+				modeIco.innerHTML = '<circle cx="12" cy="12" r="5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>';
+			}
+		}
+	}
+	syncMode();
+	document.addEventListener('solstice-appearance', syncMode);
+	modeBtn && modeBtn.addEventListener('click', function() {
+		if (typeof window.solsticeCycle === 'function') window.solsticeCycle();
+		syncMode();
+	});
+
+	if (eye && pw) {
+		eye.addEventListener('click', function() {
+			var show = pw.type === 'password';
+			pw.type = show ? 'text' : 'password';
+			eye.setAttribute('aria-pressed', String(show));
+			eye.innerHTML = show
+				? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18M10.6 10.6a2.8 2.8 0 0 0 3.8 3.8M9.9 5.2A10.7 10.7 0 0 1 12 5c6.2 0 10 7 10 7a17.6 17.6 0 0 1-3.3 4.2M6.6 6.6A17.7 17.7 0 0 0 2 12s3.8 7 10 7a10.4 10.4 0 0 0 4.8-1.2"/></svg>'
+				: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.8"/></svg>';
+			pw.focus();
+		});
+		var checkCaps = function(ev) {
+			if (caps && ev && typeof ev.getModifierState === 'function')
+				caps.hidden = !ev.getModifierState('CapsLock');
+		};
+		pw.addEventListener('keydown', checkCaps);
+		pw.addEventListener('keyup', checkCaps);
+	}
+
+	if (form && btn) {
+		var origLbl = btn.querySelector('.sol-sub-lbl')?.textContent || '';
+		form.addEventListener('submit', function(ev) {
+			if (btn.classList.contains('is-busy')) {
+				ev.preventDefault();
+				return;
+			}
+			btn.classList.add('is-busy');
+			btn.disabled = true;
+			var lbl = btn.querySelector('.sol-sub-lbl');
+			if (lbl) lbl.textContent = zh ? '正在登录…' : 'Signing in…';
+		});
+		window.addEventListener('pageshow', function() {
+			btn.classList.remove('is-busy');
+			btn.disabled = false;
+			var lbl = btn.querySelector('.sol-sub-lbl');
+			if (lbl && origLbl) lbl.textContent = origLbl;
+		});
+	}
+})();
+</script>
+
+{% include('footer', { blank_page: true }) %}

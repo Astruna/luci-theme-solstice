@@ -1,0 +1,355 @@
+/* ==========================================================================
+   Solstice Air V — Standalone Responsive Mobile Styles (Zero Bootstrap CSS)
+   ========================================================================== */
+
+@media screen and (max-width: 854px) {
+  body > header .brand {
+    font-size: 15px;
+  }
+
+  .cbi-value label.cbi-value-title {
+    flex: 0 0 180px;
+  }
+}
+
+@media screen and (max-width: 680px) {
+  /* Cards & Modals */
+  #maincontent .cbi-section,
+  #maincontent fieldset.cbi-section,
+  #maincontent #content_syslog,
+  #maincontent .nft-table,
+  #view > .controls {
+    padding: 14px 14px;
+    border-radius: 16px;
+  }
+
+  .modal {
+    margin: 16px auto;
+    padding: 18px 16px;
+    border-radius: 18px;
+  }
+
+  /* Segmented Tabs scroll cleanly on narrow viewports */
+  .tabs,
+  .cbi-tabmenu {
+    display: flex;
+    width: 100%;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    scrollbar-width: none;
+  }
+
+  .tabs::-webkit-scrollbar,
+  .cbi-tabmenu::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tabs > li,
+  .cbi-tabmenu > li {
+    flex: 0 0 auto;
+  }
+
+  /* Stacked Settings Forms */
+  .cbi-value {
+    flex-direction: column;
+    gap: 6px;
+    padding: 12px 0;
+  }
+
+  .cbi-value label.cbi-value-title {
+    flex: none;
+    width: 100%;
+    padding-top: 0;
+    font-size: 13.5px;
+  }
+
+  .cbi-value-field {
+    flex: none;
+    width: 100%;
+  }
+
+  input:not([type="checkbox"], [type="radio"], [type="button"], [type="submit"], [type="reset"], [type="file"], [type="range"], [type="color"]),
+  select,
+  .cbi-select,
+  .cbi-dynlist,
+  .cbi-dropdown:not(.btn):not(.cbi-button) {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 40px;
+    font-size: 15px;
+  }
+
+  input:not([type="checkbox"], [type="radio"], [type="button"], [type="submit"], [type="reset"], [type="file"], [type="range"], [type="color"]),
+  select,
+  .cbi-select {
+    height: 40px;
+  }
+
+  .cbi-select select {
+    height: 100%;
+    min-height: 0;
+  }
+
+  .control-group {
+    width: 100%;
+  }
+
+  .control-group > input,
+  .control-group > select,
+  .control-group > .cbi-select {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  /* Responsive Column Weight Helpers (.col-1 .. .col-10) */
+  .col-1 { flex: 1 1 30px !important; }
+  .col-2 { flex: 2 2 60px !important; }
+  .col-3 { flex: 3 3 90px !important; }
+  .col-4 { flex: 4 4 120px !important; }
+  .col-5 { flex: 5 5 150px !important; }
+  .col-6 { flex: 6 6 180px !important; }
+  .col-7 { flex: 7 7 210px !important; }
+  .col-8 { flex: 8 8 240px !important; }
+  .col-9 { flex: 9 9 270px !important; }
+  .col-10 { flex: 10 10 300px !important; }
+
+  .btn,
+  .cbi-button {
+    min-height: 38px;
+    font-size: 13.5px;
+  }
+
+  /* Responsive Card-List Tables */
+  .table {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .tr.table-titles,
+  .tr.cbi-section-table-titles,
+  .tr.cbi-section-table-descr,
+  .hide-sm,
+  .hide-xs {
+    display: none !important;
+  }
+
+  .tr,
+  .cbi-section-table-row {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    padding: 10px 8px;
+    border-top: 1px solid var(--sol-line);
+    gap: 4px 0;
+  }
+
+  .tr:first-of-type,
+  .tr.table-titles + .tr,
+  .tr.cbi-section-table-titles + .tr {
+    border-top: none;
+  }
+
+  .table .th,
+  .table .td,
+  .table .tr::before {
+    display: block;
+    flex: 1 1 50%;
+    min-width: 0;
+    padding: 4px 6px;
+    border-top: none;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    word-break: break-word;
+  }
+
+  .table .td.cbi-dropdown-open,
+  .table .td:has(.cbi-dropdown[open]) {
+    overflow: visible;
+  }
+
+  .tr[data-title]::before {
+    content: attr(data-title);
+    flex: 1 1 100%;
+    padding: 6px 8px;
+    margin-bottom: 4px;
+    border-radius: 8px;
+    background: var(--sol-soft);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--sol-ink);
+  }
+
+  .td[data-title]::before {
+    content: attr(data-title);
+    display: block;
+    margin-bottom: 2px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--sol-sub);
+    white-space: pre-line;
+  }
+
+  .td[data-description]::after {
+    display: block;
+  }
+
+  .td.cbi-value-field {
+    flex-basis: 100%;
+  }
+
+  .td.cbi-value-field[data-widget="CBI.DummyValue"],
+  .td.cbi-value-field[data-widget="CBI.Button"],
+  .td.cbi-value-field[data-widget="CBI.FlagValue"],
+  .td.cbi-value-field[data-widget="dvalue"],
+  .td.cbi-value-field[data-widget="button"],
+  .td.cbi-value-field[data-widget="fvalue"] {
+    flex-basis: 50%;
+    text-align: left;
+  }
+
+  .td.cbi-section-actions {
+    flex: 1 1 100%;
+    width: 100%;
+    padding: 8px 6px 2px;
+    text-align: left;
+    white-space: normal;
+  }
+
+  .td.cbi-section-actions > * {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+
+  .td.cbi-section-actions::before,
+  body[data-page="admin-network-network"] .td.cbi-section-actions::before,
+  body[data-page="admin-network-wireless"] .td.cbi-section-actions::before,
+  [data-page="admin-system-fstab"] .td[data-widget="button"]::before,
+  [data-page="admin-system-startup"] .td[data-widget="button"]::before,
+  [data-page="admin-status-processes"] .td[data-widget="button"]::before {
+    display: none !important;
+  }
+
+  [data-page="admin-network-network"] .td[data-name="_ifacebox"] {
+    flex-basis: 42%;
+  }
+
+  [data-page="admin-network-network"] .td[data-name="_ifacestat"] {
+    flex-basis: 58%;
+  }
+
+  /* Wireless, Bridge VLAN, Switch VLAN & Native Overview Mobile Layouts */
+  body[data-page="admin-network-wireless"] .td[data-name="_badge"] {
+    max-width: 56px;
+    align-self: center;
+  }
+
+  body[data-page="admin-network-wireless"] .td[data-name="_badge"] .ifacebadge {
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+  }
+
+  body[data-page="admin-network-wireless"] .td[data-name="_stat"] {
+    flex-basis: 60%;
+  }
+
+  [data-name="bridge-vlan"] > div {
+    overflow: visible !important;
+  }
+
+  [data-name="bridge-vlan"] .td[data-title]::before {
+    content: attr(data-title);
+  }
+
+  [data-page="admin-status-overview"] .td[width="33%"],
+  [data-name="bridge-vlan"] .td[data-title] {
+    flex-basis: 33%;
+  }
+
+  #cbi-network-switch_vlan .th,
+  #cbi-network-switch_vlan .td {
+    flex-basis: 25%;
+  }
+
+  #cbi-network-switch_vlan .td select {
+    padding-left: 6px;
+    padding-right: 22px;
+  }
+
+  #cbi-network-switch_vlan .td.cbi-section-actions > * {
+    width: auto;
+    display: block;
+  }
+
+  #wifi_assoclist_table .td,
+  [data-page="admin-status-processes"] .td {
+    flex-basis: 50% !important;
+  }
+
+  [data-page="admin-status-processes"] .td[data-name="PID"],
+  [data-page="admin-status-processes"] .td[data-name="USER"] {
+    flex-basis: 25% !important;
+  }
+
+  [data-page="admin-status-processes"] .td[data-widget="button"] {
+    flex-basis: 33.3% !important;
+  }
+
+  /* Sticky Save Bar compact on Mobile */
+  .actions,
+  .cbi-page-actions {
+    bottom: 8px;
+    padding: 9px 10px;
+    border-radius: 14px;
+    justify-content: stretch;
+  }
+
+  .cbi-page-actions > * {
+    margin-right: 0;
+  }
+
+  .cbi-page-actions > button,
+  .cbi-page-actions > .cbi-dropdown {
+    flex: 1 1 auto;
+  }
+
+  .cbi-page-actions .cbi-button-negative,
+  .cbi-page-actions .cbi-button-primary,
+  .cbi-page-actions .cbi-button-apply {
+    flex: 3;
+  }
+}
+
+@media screen and (max-width: 430px) {
+  [data-page="admin-network-network"] .td[data-name="_ifacebox"],
+  [data-page="admin-network-network"] .td[data-name="_ifacestat"] {
+    flex-basis: 100%;
+  }
+
+  .td .ifacebox {
+    width: 100%;
+    flex-direction: row;
+    margin: 0 !important;
+  }
+
+  .td .ifacebox .ifacebox-head {
+    min-width: 28%;
+    border-bottom: none;
+    border-right: 1px solid var(--sol-line);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .td .ifacebox .ifacebox-body {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+}

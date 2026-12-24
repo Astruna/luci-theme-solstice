@@ -1,0 +1,39 @@
+{#
+ Solstice LuCI theme footer (OpenWrt 25.12 ucode template).
+ Standalone template with zero Bootstrap markup dependencies.
+-#}
+{%
+	import { cursor } from 'uci';
+	let sol_oc_cockpit = '1';
+	try {
+		sol_oc_cockpit = cursor().get('solstice', 'main', 'openclash_cockpit') ?? '1';
+	} catch (e) {}
+-%}
+
+		{% if (!blank_page): %}
+		</div>
+		<footer class="sol-footer">
+			<span>
+				Solstice ·
+				<a href="https://github.com/openwrt/luci" target="_blank" rel="noreferrer">
+					{{ version.luciname }} ({{ version.luciversion }})</a>
+				/
+				<a href="{{ entityencode(version.disturl || '#', true) }}" target="_blank" rel="noreferrer">
+					{{ version.distname }} {{ version.distversion }} ({{ version.distrevision }})</a>
+				{% if (lua_active): %}
+					/ {{ _('Lua compatibility mode active') }}
+				{% endif %}
+			</span>
+			<ul class="breadcrumb pull-right" id="modemenu" style="display:none"></ul>
+		</footer>
+		{% if (join('/', ctx.path) == 'admin/status/overview'): %}
+		<script src="{{ media }}/data.js?v=50" defer></script>
+		{% endif %}
+		<script src="{{ media }}/solstice.js?v=50" defer></script>
+		{% if ((join('/', ctx.path) == 'admin/services/openclash/client' || join('/', ctx.path) == 'admin/services/openclash') && sol_oc_cockpit == '1'): %}
+		<script src="{{ media }}/openclash.js?v=50" defer></script>
+		{% endif %}
+		<script>L.require('menu-solstice')</script>
+		{% endif %}
+	</body>
+</html>

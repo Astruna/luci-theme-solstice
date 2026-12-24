@@ -1,0 +1,13 @@
+{
+	"admin/system/solstice": {
+		"title": "Solstice 设置",
+		"order": 95,
+		"action": {
+			"type": "view",
+			"path": "solstice/settings"
+		},
+		"depends": {
+			"acl": [ "luci-theme-solstice" ]
+		}
+	}
+}

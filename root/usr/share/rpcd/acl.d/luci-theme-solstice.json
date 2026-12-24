@@ -1,0 +1,14 @@
+{
+	"luci-theme-solstice": {
+		"description": "Grant UCI access for Solstice theme settings and scoped GitHub updater",
+		"read": {
+			"uci": [ "solstice" ]
+		},
+		"write": {
+			"uci": [ "solstice" ],
+			"file": {
+				"/usr/libexec/solstice/update.sh": [ "exec" ]
+			}
+		}
+	}
+}
