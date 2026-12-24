@@ -6,6 +6,9 @@
 		},
 		"write": {
 			"uci": [ "solstice" ],
+			"ubus": {
+				"file": [ "exec" ]
+			},
 			"file": {
 				"/usr/libexec/solstice/update.sh": [ "exec" ]
 			}

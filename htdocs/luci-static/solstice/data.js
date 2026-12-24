@@ -23,6 +23,18 @@ window.solsticeSource = function (rpc) {
     allServices = declare("service", "list");
   const conntrack = declare("luci", "getConntrackList");
   const uciGet = declare("uci", "get", "config", "type");
+  const uciGetRaw = rpc.declare({
+    object: "uci",
+    method: "get",
+    params: ["config", "type"],
+    reject: true,
+  });
+  const uciRevertRaw = rpc.declare({
+    object: "uci",
+    method: "revert",
+    params: ["config"],
+    reject: true,
+  });
   const uciAddRaw = rpc.declare({
     object: "uci",
     method: "add",
@@ -317,11 +329,12 @@ window.solsticeSource = function (rpc) {
       if (byMac) {
         for (const a of addrs) addIp6(byMac, a);
         if (l6.duid) byMac.duid = l6.duid;
+        continue;
       }
-      const hn = (l6.hostname || "").toLowerCase();
-      if (!hn) continue;
+      const hn = (l6.hostname || "").trim().toLowerCase();
+      if (!hn || hn === "*") continue;
       for (const h of hosts.values()) {
-        if ((h.name || "").toLowerCase() === hn) {
+        if ((h.name || "").trim().toLowerCase() === hn) {
           for (const a of addrs) addIp6(h, a);
           if (l6.duid) h.duid = l6.duid;
         }
@@ -1034,10 +1047,12 @@ window.solsticeSource = function (rpc) {
       const cleanIp = String(ip || "").trim();
       if (!/^([A-F0-9]{2}:){5}[A-F0-9]{2}$/.test(cleanMac))
         throw Error("Invalid MAC");
-      const octs = cleanIp.split(".").map(Number);
+      const parts = cleanIp.split(".");
       if (
-        octs.length !== 4 ||
-        octs.some((n) => !Number.isInteger(n) || n < 0 || n > 255)
+        parts.length !== 4 ||
+        parts.some((s) => !/^(0|[1-9]\d{0,2})$/.test(s) || Number(s) > 255) ||
+        cleanIp === "0.0.0.0" ||
+        cleanIp === "255.255.255.255"
       )
         throw Error("Invalid IPv4");
       const rawName = String(name || "")
@@ -1052,7 +1067,7 @@ window.solsticeSource = function (rpc) {
         (k) => Array.isArray(chgMap[k]) && chgMap[k].length > 0,
       );
       if (anyDirty.length) throw Error("Uncommitted UCI changes");
-      const existing = await uciGet("dhcp", "host");
+      const existing = await uciGetRaw("dhcp", "host");
       const vals = existing?.values || (existing && !existing.values ? existing : {});
       let foundSid = null;
       let existingMacs = null;
@@ -1083,7 +1098,10 @@ window.solsticeSource = function (rpc) {
         await uciApplyRaw(10, false);
       } catch (e) {
         // rpcd returns UBUS_STATUS_NO_DATA (5) if staged values match committed config
-        if (e?.code !== 5 && !/\bubus code 5\b|No data/i.test(String(e?.message || e))) throw e;
+        if (e?.code !== 5 && !/\bubus code 5\b|No data/i.test(String(e?.message || e))) {
+          try { await uciRevertRaw("dhcp"); } catch {}
+          throw e;
+        }
       }
       try {
         window.L?.ui?.changes?.init?.();

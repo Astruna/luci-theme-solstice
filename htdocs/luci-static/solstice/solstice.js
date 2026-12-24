@@ -1200,7 +1200,7 @@
     root.innerHTML =
       '<link rel="stylesheet" href="' +
       esc(asset) +
-      '/dashboard.css?v=58"><div class="shell"><aside>' +
+      '/dashboard.css?v=59"><div class="shell"><aside>' +
       sidebar() +
       '</aside><div class="scrim" data-act="close-nav"></div><main><div class="main-inner"><header><div class="group">' +
       act("nav", icon("menu", 20), "mobile", t("菜单", "Menu")) +
@@ -4883,7 +4883,7 @@
     }
     return details(key, arg);
   }
-  function search(event) {
+  function onGlobalKeydown(event) {
     if (event.key === "Escape") {
       closeNav();
       hideFlyout();
@@ -4894,12 +4894,7 @@
         event.preventDefault();
         action("rail");
       }
-      return;
     }
-    if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== "k")
-      return;
-    event.preventDefault();
-    action("menu");
   }
   function closeNav() {
     host.classList.remove("nav-open");
@@ -5306,6 +5301,7 @@
     document.body.classList.add("sol-active");
     host.hidden = false;
     document.addEventListener("solstice-appearance", appearance);
+    document.addEventListener("keydown", onGlobalKeydown);
     document.addEventListener("visibilitychange", () => {
       if (!document.hidden && !paused) refresh();
     });
@@ -5519,9 +5515,11 @@
           pop.querySelectorAll(".sol-select-opt:not(:disabled)"),
         );
         const idx = items.indexOf(path[0]);
-        if (ev.key === "Escape" || ev.key === "Tab") {
+        if (ev.key === "Escape") {
           ev.preventDefault();
           close(true);
+        } else if (ev.key === "Tab") {
+          close(false);
         } else if (ev.key === "ArrowDown") {
           ev.preventDefault();
           items[(idx + 1) % items.length]?.focus();
@@ -5544,11 +5542,13 @@
         if (refocus) btn.focus();
       };
       const onOutside = (ev) => {
+        if (!wrap.isConnected) return close(false);
         const path = ev.composedPath ? ev.composedPath() : [];
         if (path.includes(wrap) || path.includes(pop)) return;
         close(false);
       };
       const onScrollOrResize = (ev) => {
+        if (!wrap.isConnected) return close(false);
         if (pop && ev?.target && pop.contains(ev.target)) return;
         close(false);
       };

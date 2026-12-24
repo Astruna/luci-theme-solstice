@@ -7,6 +7,7 @@
   if (dp !== "admin/services/openclash/client" && dp !== "admin/services/openclash")
     return;
   if (document.documentElement.dataset.solOcCockpitEn === "0") return;
+  if (document.documentElement.dataset.solShell === "native") return;
   if (document.getElementById("sol-oc-host")) return;
 
   const main = document.getElementById("maincontent");
@@ -453,12 +454,17 @@
     } catch {}
   }
 
+  let unlockGen = 0;
+  let probeGen = 0;
+
   async function probeUnlock() {
     if (!state.unlockOn) return;
+    const gen = ++unlockGen;
     state.sites.forEach((s) => { s.region = ""; });
     const extras = [];
     try {
       const uText = await apiText("unlock_check");
+      if (gen !== unlockGen || !state.unlockOn) return;
       for (const line of uText.split("\n")) {
         const s = line.trim();
         if (!s || !s.startsWith("{")) continue;
@@ -480,13 +486,15 @@
         } catch {}
       }
     } catch {}
+    if (gen !== unlockGen || !state.unlockOn) return;
     state.unlocks = extras;
     renderMyIP();
   }
 
   // Run IP check, website latency check, and optional unlock check concurrently
-  async function probeNetwork() {
-    if (state.probing) return;
+  async function probeNetwork(force = false) {
+    if (state.probing && !force) return;
+    const gen = ++probeGen;
     state.probing = true;
     renderMyIP();
     const tasks = [];
@@ -495,6 +503,7 @@
       tasks.push(
         apiText("myip_check")
           .then((ipText) => {
+            if (gen !== probeGen) return;
             for (const line of ipText.split("\n")) {
               const s = line.trim();
               if (!s || !s.startsWith("{")) continue;
@@ -509,16 +518,18 @@
             }
           })
           .catch(() => {
+            if (gen !== probeGen) return;
             Object.values(state.ips).forEach((x) => {
               if (x.ip === "—") x.geo = t("探测失败", "Failed");
             });
           })
-          .finally(() => renderMyIP()),
+          .finally(() => { if (gen === probeGen) renderMyIP(); }),
       );
       const domains = state.sites.map((s) => s.domain).join(",");
       tasks.push(
         apiText("website_check", { domains })
           .then((wText) => {
+            if (gen !== probeGen) return;
             for (const line of wText.split("\n")) {
               const s = line.trim();
               if (!s || !s.startsWith("{")) continue;
@@ -537,7 +548,7 @@
             }
           })
           .catch(() => {})
-          .finally(() => renderMyIP()),
+          .finally(() => { if (gen === probeGen) renderMyIP(); }),
       );
     } else {
       // Browser-mode direct client probes (no router proxy overhead)
@@ -553,14 +564,17 @@
       tasks.push(
         Promise.allSettled([
           fetchWithTimeout("https://api.ipify.org?format=json").then((r) => r.json()).then((j) => {
+            if (gen !== probeGen) return;
             state.ips.ipify.ip = j.ip || "—";
             state.ips.ipify.geo = t("浏览器出口", "Browser egress");
           }),
           fetchWithTimeout("https://api.ip.sb/geoip").then((r) => r.json()).then((j) => {
+            if (gen !== probeGen) return;
             state.ips.ipsb.ip = j.ip || "—";
             state.ips.ipsb.geo = [j.country, j.city].filter(Boolean).join(" ") || "—";
           }),
         ]).finally(() => {
+          if (gen !== probeGen) return;
           ["pcol", "ipip"].forEach((k) => {
             if (state.ips[k].ip === "—") state.ips[k].geo = t("仅路由器模式可用", "Router mode only");
           });
@@ -571,25 +585,28 @@
         Promise.allSettled(
           state.sites.map(async (site) => {
             const t0 = performance.now();
+            const ac = new AbortController();
+            const tm = setTimeout(() => ac.abort(), 5000);
             try {
-              const ac = new AbortController();
-              const tm = setTimeout(() => ac.abort(), 5000);
               await fetch("https://" + site.domain + "/favicon.ico?_=" + Date.now(), {
                 mode: "no-cors",
                 cache: "no-store",
                 signal: ac.signal,
               });
-              clearTimeout(tm);
+              if (gen !== probeGen) return;
               site.ok = true;
               site.ms = Math.max(1, Math.round(performance.now() - t0));
               site.spark.push(site.ms);
               if (site.spark.length > 8) site.spark.shift();
             } catch {
+              if (gen !== probeGen) return;
               site.ok = false;
               site.ms = null;
+            } finally {
+              clearTimeout(tm);
             }
           }),
-        ).finally(() => renderMyIP()),
+        ).finally(() => { if (gen === probeGen) renderMyIP(); }),
       );
     }
 
@@ -1057,7 +1074,7 @@
         : `<button type="button" class="dev-av" data-dev="${idx}" title="${esc(d.name)}" aria-label="${esc(d.name)}"><img src="${esc(d.img)}" alt="${esc(d.name)}" loading="lazy" referrerpolicy="no-referrer"><span>${esc(d.name[0].toUpperCase())}</span></button>`,
     ).join("");
     root.innerHTML = `
-      <link rel="stylesheet" href="${esc(media)}/openclash.css?v=58">
+      <link rel="stylesheet" href="${esc(media)}/openclash.css?v=59">
       <div class="grid">
         <div class="notice-strip" id="noticeStrip" hidden>
           <span class="chip blue" style="padding:2px 7px;font-size:11px;">${t("公告", "Notice")}</span>
@@ -1397,11 +1414,14 @@
       const curRedir = String(state.status?.run_mode || "").startsWith("redir-host");
       if ((btn.dataset.dns === "redir-host") === curRedir || state.busy) return;
       state.busy = true;
+      state.startlog = t("正在切换 DNS 运行模式…", "Switching DNS mode…");
+      renderHero();
       try {
+        const prevLog = await apiText("startlog").catch(() => "");
         await apiAction("switch_mode");
-        followStartlog(t("正在切换 DNS 运行模式…", "Switching DNS mode…"));
+        followStartlog(state.startlog, { prevLog });
       } catch {
-        state.busy = false;
+        stopStartlog();
         toast(t("切换失败", "Failed to switch"));
       }
       return;
@@ -1410,11 +1430,14 @@
     if (btn.dataset.run != null) {
       if (btn.classList.contains("active") || state.busy) return;
       state.busy = true;
+      state.startlog = t("正在切换运行模式…", "Switching run mode…");
+      renderHero();
       try {
+        const prevLog = await apiText("startlog").catch(() => "");
         await apiAction("switch_run_mode", { run_mode: btn.dataset.run });
-        followStartlog(t("正在切换运行模式…", "Switching run mode…"));
+        followStartlog(state.startlog, { prevLog });
       } catch {
-        state.busy = false;
+        stopStartlog();
         toast(t("切换失败", "Failed to switch"));
       }
       return;
@@ -1534,10 +1557,16 @@
         }
         return;
       case "reload-fw":
+        if (state.busy) return;
+        state.busy = true;
+        state.startlog = t("正在重载防火墙规则…", "Reloading firewall…");
+        renderHero();
         try {
+          const prevLog = await apiText("startlog").catch(() => "");
           await apiAction("reload_firewall");
-          followStartlog(t("正在重载防火墙规则…", "Reloading firewall…"));
+          followStartlog(state.startlog, { prevLog });
         } catch {
+          stopStartlog();
           toast(t("重载防火墙失败", "Failed to reload firewall"));
         }
         return;
@@ -1633,14 +1662,19 @@
       case "toggle-probe-mode":
         state.routerMode = !state.routerMode;
         renderMyIP();
-        return probeNetwork();
+        return probeNetwork(true);
       case "toggle-unlock":
         state.unlockOn = !state.unlockOn;
+        unlockGen++;
+        if (!state.unlockOn) {
+          state.sites.forEach((s) => { s.region = ""; });
+          state.unlocks = [];
+        }
         renderMyIP();
         if (state.unlockOn) probeUnlock();
         return;
       case "reprobe":
-        return probeNetwork();
+        return probeNetwork(true);
       case "ac-refresh":
         return fetchAccessControl();
       case "ac-fix":
@@ -1661,6 +1695,15 @@
     if (e.target.id === "acSearch") {
       state.ac.query = e.target.value;
       renderStats();
+    }
+  });
+
+  root.addEventListener("change", (e) => {
+    if (e.target.id === "cfgSelect") {
+      state.viewConfig = e.target.value;
+      renderConfigCard();
+      const base = String(e.target.value || "").split("/").pop();
+      if (base) fetchSubInfo(base);
     }
   });
 
@@ -1700,8 +1743,16 @@
     setTimeout(probeNetwork, 400);
   }
 
-  setInterval(fetchToolbar, 3000);
-  setInterval(() => {
+  const toolbarTimer = setInterval(fetchToolbar, 3000);
+  const statusTimer = setInterval(() => {
     if (!nativeMode && !document.hidden) fetchStatus();
   }, 12000);
+
+  document.addEventListener("solstice-native", () => {
+    clearInterval(toolbarTimer);
+    clearInterval(statusTimer);
+    stopStartlog();
+    setMode(true);
+    host.remove();
+  }, { once: true });
 })();

@@ -62,23 +62,23 @@
 				<script type="application/json" id="solstice-split">{{ split }}</script>
 			{% endif %}
 		{% endif %}
-		<title>{{ striptags(`${boardinfo.hostname ?? '?'}${(dispatched && dispatched.title) ? ` | ${_(dispatched.title)}` : ''}`) }}</title>
+		<title>{{ entityencode(striptags(`${boardinfo.hostname ?? '?'}${(dispatched && dispatched.title) ? ` | ${_(dispatched.title)}` : ''}`), true) }}</title>
 		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 		<meta name="darkreader-lock">
-		<script src="{{ media }}/appearance.js?v=58"></script>
+		<script src="{{ media }}/appearance.js?v=59"></script>
 		{% if (is_admin): %}
-		<link rel="preload" as="style" href="{{ media }}/dashboard.css?v=58">
+		<link rel="preload" as="style" href="{{ media }}/dashboard.css?v=59">
 		{% endif %}
 		{% if (is_openclash): %}
-		<link rel="preload" as="style" href="{{ media }}/openclash.css?v=58">
+		<link rel="preload" as="style" href="{{ media }}/openclash.css?v=59">
 		{% endif %}
 		{% if (is_traffic): %}
-		<link rel="preload" as="style" href="/luci-static/solstice-traffic/traffic.css?v=10">
+		<link rel="preload" as="style" href="/luci-static/solstice-traffic/traffic.css?v=11">
 		{% endif %}
-		<link rel="stylesheet" href="{{ media }}/cascade.css?v=58">
-		<link rel="stylesheet" media="only screen and (max-width: 854px)" href="{{ media }}/mobile.css?v=58" />
-		<link rel="icon" href="{{ media }}/logo_48.png?v=58" sizes="48x48">
-		<link rel="icon" href="{{ media }}/logo.svg?v=58" sizes="any">
+		<link rel="stylesheet" href="{{ media }}/cascade.css?v=59">
+		<link rel="stylesheet" media="only screen and (max-width: 854px)" href="{{ media }}/mobile.css?v=59" />
+		<link rel="icon" href="{{ media }}/logo_48.png?v=59" sizes="48x48">
+		<link rel="icon" href="{{ media }}/logo.svg?v=59" sizes="any">
 		{% if (node && node.css): %}
 		<link rel="stylesheet" href="{{ resource }}/{{ node.css }}">
 		{% endif %}
@@ -120,7 +120,6 @@
 					if (!curLang || !parsed.lang || parsed.lang === curLang) items = parsed.items;
 				}
 				if (!items || !items.length) return;
-				var zh = /^zh/i.test(document.documentElement.lang || navigator.language || '');
 				var cur = location.pathname.replace(/\/+$/, '');
 				var esc = function(s){ return String(s||'').replace(/[&<>"']/g, function(k){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]; }); };
 				var isHit = function(href){ try { var p = new URL(href, location.href).pathname.replace(/\/+$/, ''); return cur === p || cur.indexOf(p + '/') === 0; } catch(e){ return false; } };
@@ -139,7 +138,7 @@
 		<script src="{{ resource }}/cbi.js"></script>
 		{% if (!blank_page): %}
 		<header>
-			<a class="brand no-prefetch" href="{{ dispatcher.build_url('admin/status/overview') }}">{{ striptags(boardinfo.hostname ?? '?') }}</a>
+			<a class="brand no-prefetch" href="{{ dispatcher.build_url('admin/status/overview') }}">{{ entityencode(striptags(boardinfo.hostname ?? '?'), true) }}</a>
 			<ul class="nav" id="topmenu" style="display:none"></ul>
 			<div id="indicators" class="pull-right"></div>
 		</header>

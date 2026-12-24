@@ -421,6 +421,9 @@ const ROOT = path.resolve(__dirname, "..");
       const fsMock = {
         async exec(bin, args) {
           execCalls.push([bin, args]);
+          if (bin.includes("solstice-traffic")) {
+            return { code: 1, stdout: "" };
+          }
           if (args[0] === "version") {
             return { code: 0, stdout: JSON.stringify({ ok: true, current: "0.1.0", pkg_mgr: "opkg", repo: "Astruna/luci-theme-solstice", repo_url: "https://github.com/Astruna/luci-theme-solstice" }) };
           }
@@ -480,7 +483,7 @@ const ROOT = path.resolve(__dirname, "..");
         notesVisible,
         badgeAfterUpg,
         badgeAfterErr,
-        execCount: execCalls.length,
+        execCount: execCalls.filter(([b]) => b.includes("/solstice/update.sh")).length,
       };
     }, { settingsJs });
 

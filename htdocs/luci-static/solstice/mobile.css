@@ -71,6 +71,8 @@
   input:not([type="checkbox"], [type="radio"], [type="button"], [type="submit"], [type="reset"], [type="file"], [type="range"], [type="color"]),
   select,
   .cbi-select,
+  .sol-select-wrap,
+  .sol-select-btn,
   .cbi-dynlist,
   .cbi-dropdown:not(.btn):not(.cbi-button) {
     width: 100%;

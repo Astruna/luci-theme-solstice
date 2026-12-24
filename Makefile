@@ -20,7 +20,9 @@ if [ -x /etc/uci-defaults/90_luci-theme-solstice ]; then
   sh /etc/uci-defaults/90_luci-theme-solstice && rm -f /etc/uci-defaults/90_luci-theme-solstice
 fi
 rm -rf /tmp/luci-indexcache* /tmp/luci-modulecache 2>/dev/null || true
-[ -x /etc/init.d/rpcd ] && /etc/init.d/rpcd reload >/dev/null 2>&1 || true
+if [ -z "$${SOLSTICE_UPDATER:-}" ] && [ -x /etc/init.d/rpcd ]; then
+  /etc/init.d/rpcd reload >/dev/null 2>&1 || true
+fi
 exit 0
 endef
 
