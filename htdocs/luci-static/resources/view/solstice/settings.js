@@ -192,19 +192,88 @@ return view.extend({
 				}
 			};
 
+			const renderInlineMd = (text) => {
+				const out = [];
+				const re = /`([^`\n]+)`|\*\*([^*\n]+)\*\*|\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g;
+				let last = 0;
+				let m;
+				while ((m = re.exec(text)) !== null) {
+					if (m.index > last) out.push(text.slice(last, m.index));
+					if (m[1] !== undefined) {
+						out.push(E('code', {}, [m[1]]));
+					} else if (m[2] !== undefined) {
+						out.push(E('strong', {}, [m[2]]));
+					} else if (m[3] !== undefined && m[4] !== undefined) {
+						out.push(E('a', {
+							href: m[4],
+							target: '_blank',
+							rel: 'noopener noreferrer'
+						}, [m[3]]));
+					}
+					last = re.lastIndex;
+				}
+				if (last < text.length) out.push(text.slice(last));
+				return out;
+			};
+
+			const renderMarkdownNotes = (md) => {
+				const lines = String(md || '').replace(/\r\n?/g, '\n').split('\n');
+				const blocks = [];
+				let listTag = '';
+				let listItems = [];
+				const flushList = () => {
+					if (!listItems.length) return;
+					blocks.push(E(listTag, { class: 'sol-upd-md-list' }, listItems));
+					listItems = [];
+					listTag = '';
+				};
+				for (const rawLine of lines) {
+					const line = rawLine.trim();
+					if (!line) {
+						flushList();
+						continue;
+					}
+					const hm = line.match(/^#{1,4}\s+(.+)$/);
+					if (hm) {
+						flushList();
+						blocks.push(E('div', { class: 'sol-upd-md-h' }, renderInlineMd(hm[1])));
+						continue;
+					}
+					const um = line.match(/^[-*]\s+(.+)$/);
+					if (um) {
+						if (listTag && listTag !== 'ul') flushList();
+						listTag = 'ul';
+						listItems.push(E('li', {}, renderInlineMd(um[1])));
+						continue;
+					}
+					const om = line.match(/^\d+\.\s+(.+)$/);
+					if (om) {
+						if (listTag && listTag !== 'ol') flushList();
+						listTag = 'ol';
+						listItems.push(E('li', {}, renderInlineMd(om[1])));
+						continue;
+					}
+					flushList();
+					blocks.push(E('p', { class: 'sol-upd-md-p' }, renderInlineMd(line)));
+				}
+				flushList();
+				return E('div', { class: 'sol-upd-notes-md' }, blocks);
+			};
+
 			const showNotes = (notes, releaseUrl) => {
 				notesWrap.innerHTML = '';
-				if (!notes && !releaseUrl) {
+				const safeRelUrl = releaseUrl && /^https?:\/\//i.test(releaseUrl) ? releaseUrl : '';
+				if (!notes && !safeRelUrl) {
 					notesWrap.style.display = 'none';
 					return;
 				}
 				if (notes) {
-					notesWrap.appendChild(E('pre', { class: 'sol-upd-notes-text' }, [notes]));
+					notesWrap.appendChild(renderMarkdownNotes(notes));
 				}
-				if (releaseUrl) {
+				if (safeRelUrl) {
 					notesWrap.appendChild(E('a', {
 						class: 'sol-upd-link',
-						href: releaseUrl,
+						href: safeRelUrl,
 						target: '_blank',
 						rel: 'noopener noreferrer'
 					}, [t('在 GitHub 查看完整更新日志 ↗', 'View full release notes on GitHub ↗')]));

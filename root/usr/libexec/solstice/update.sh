@@ -429,6 +429,10 @@ fi
 
 LOG_FILE="${TMPDIR_WORK}/install.log"
 INSTALL_OK="0"
+PREV_MEDIA=""
+if [ -z "$ROOT" ] && command -v uci >/dev/null 2>&1; then
+	PREV_MEDIA="$(uci -q get luci.main.mediaurlbase 2>/dev/null || true)"
+fi
 
 case "$ASSET_KIND" in
 	apk)
@@ -478,6 +482,13 @@ if [ "$INSTALL_OK" != "1" ]; then
 fi
 
 if [ -z "$ROOT" ]; then
+	if [ "$PREV_MEDIA" = "/luci-static/solstice" ] && command -v uci >/dev/null 2>&1; then
+		CUR_MEDIA="$(uci -q get luci.main.mediaurlbase 2>/dev/null || true)"
+		if [ "$CUR_MEDIA" != "/luci-static/solstice" ]; then
+			uci set luci.main.mediaurlbase='/luci-static/solstice' 2>/dev/null || true
+			uci commit luci 2>/dev/null || true
+		fi
+	fi
 	rm -rf /tmp/luci-indexcache* /tmp/luci-modulecache 2>/dev/null || true
 	if [ -x /etc/init.d/rpcd ]; then
 		(sleep 1; /etc/init.d/rpcd reload) </dev/null >/dev/null 2>&1 &

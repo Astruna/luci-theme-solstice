@@ -5373,6 +5373,73 @@ html:not([data-sol-oc-style="0"]) body .oc .oc-usage-help-float:hover {
   overflow: auto;
 }
 
+.sol-upd-notes-md {
+  padding: 11px 14px;
+  border-radius: 10px;
+  background: var(--sol-glass);
+  border: 1px solid var(--sol-line);
+  font-size: 12.5px;
+  line-height: 1.62;
+  color: var(--sol-ink);
+  word-break: break-word;
+  max-height: 240px;
+  overflow: auto;
+}
+
+.sol-upd-notes-md .sol-upd-md-h {
+  font-size: 12.5px;
+  font-weight: 660;
+  color: var(--sol-ink);
+  margin: 10px 0 5px;
+}
+
+.sol-upd-notes-md .sol-upd-md-h:first-child {
+  margin-top: 0;
+}
+
+.sol-upd-notes-md .sol-upd-md-p {
+  margin: 0 0 6px;
+}
+
+.sol-upd-notes-md .sol-upd-md-p:last-child,
+.sol-upd-notes-md .sol-upd-md-list:last-child {
+  margin-bottom: 0;
+}
+
+.sol-upd-notes-md .sol-upd-md-list {
+  margin: 0 0 8px;
+  padding-left: 18px;
+}
+
+.sol-upd-notes-md .sol-upd-md-list li {
+  margin: 3px 0;
+  color: var(--sol-ink);
+}
+
+.sol-upd-notes-md strong {
+  font-weight: 640;
+  color: var(--sol-ink);
+}
+
+.sol-upd-notes-md code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11.5px;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: var(--sol-soft);
+  border: 1px solid var(--sol-line);
+  color: var(--sol-ink);
+}
+
+.sol-upd-notes-md a {
+  color: var(--sol-blue);
+  text-decoration: none;
+}
+
+.sol-upd-notes-md a:hover {
+  text-decoration: underline;
+}
+
 .sol-upd-link {
   font-size: 12.5px;
   font-weight: 560;

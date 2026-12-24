@@ -29,6 +29,8 @@ endef
 define Package/luci-theme-solstice/postrm
 #!/bin/sh
 [ -n "$${IPKG_INSTROOT}" ] && exit 0
+[ "$$1" = "upgrade" ] && exit 0
+[ -n "$${SOLSTICE_UPDATER:-}" ] && exit 0
 d="$$(mktemp -d)"
 trap 'rm -rf "$$d"' EXIT
 if [ "$$(uci -q get luci.main.mediaurlbase)" = /luci-static/solstice ]; then

@@ -429,7 +429,7 @@ const ROOT = path.resolve(__dirname, "..");
           }
           if (args[0] === "check") {
             if (checkMode === "update") {
-              return { code: 0, stdout: JSON.stringify({ ok: true, current: "0.1.0", latest: "0.2.0", has_update: true, asset_name: "luci-theme-solstice_0.2.0_all.ipk", notes: "Bug fixes", release_url: "https://github.com/Astruna/luci-theme-solstice/releases/tag/v0.2.0" }) };
+              return { code: 0, stdout: JSON.stringify({ ok: true, current: "0.1.0", latest: "0.2.0", has_update: true, asset_name: "luci-theme-solstice_0.2.0_all.ipk", notes: "### Highlights\n- **Zero-Flicker**: Clean `appearance.js` rendering", release_url: "https://github.com/Astruna/luci-theme-solstice/releases/tag/v0.2.0" }) };
             }
             return { code: 0, stdout: JSON.stringify({ ok: false, error: "Network unreachable" }) };
           }
@@ -466,6 +466,15 @@ const ROOT = path.resolve(__dirname, "..");
       const badgeAfterCheck = dom.querySelector(".sol-upd-badge").textContent;
       const upgVisible = upgBtn.style.display !== "none";
       const notesVisible = dom.querySelector(".sol-upd-notes").style.display !== "none";
+      const notesMdEl = dom.querySelector(".sol-upd-notes-md");
+      const notesMdRendered = !!(
+        notesMdEl &&
+        notesMdEl.querySelector(".sol-upd-md-h") &&
+        notesMdEl.querySelector("strong") &&
+        notesMdEl.querySelector("code") &&
+        !notesMdEl.textContent.includes("###") &&
+        !notesMdEl.textContent.includes("**")
+      );
 
       // Click Upgrade
       upgBtn.click();
@@ -481,6 +490,7 @@ const ROOT = path.resolve(__dirname, "..");
         badgeAfterCheck,
         upgVisible,
         notesVisible,
+        notesMdRendered,
         badgeAfterUpg,
         badgeAfterErr,
         execCount: execCalls.filter(([b]) => b.includes("/solstice/update.sh")).length,
@@ -495,6 +505,7 @@ const ROOT = path.resolve(__dirname, "..");
     assert.match(settingsContracts.badgeAfterCheck, /0\.2\.0/, "Check must display new version badge");
     assert.equal(settingsContracts.upgVisible, true, "Update Now button must appear when update is available");
     assert.equal(settingsContracts.notesVisible, true, "Release notes must appear when update is available");
+    assert.equal(settingsContracts.notesMdRendered, true, "Release notes must render Markdown cleanly (no raw ### or **)");
     assert.match(settingsContracts.badgeAfterUpg, /更新成功|Updated/, "Upgrade must transition to updated state");
     assert.match(settingsContracts.badgeAfterErr, /失败|Failed/, "Check error must show failure state");
     assert.equal(settingsContracts.execCount, 4, "Should invoke version, check, upgrade, check");
