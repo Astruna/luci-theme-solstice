@@ -435,6 +435,10 @@
     pendingState = st;
   }
   function startProgress(linkEl) {
+    try {
+      const tree = $("aside .tree");
+      if (tree) sessionStorage.setItem("solstice:nav_scroll", String(Math.round(tree.scrollTop)));
+    } catch {}
     const lbl = linkEl?.querySelector?.("b, span")?.textContent || linkEl?.textContent || "";
     beginPending({ kind: "nav", label: lbl, el: linkEl || null, cancellable: true });
   }
@@ -453,6 +457,12 @@
       void host.offsetHeight;
       const link = $('aside [aria-current="page"]');
       const tree = $("aside .tree");
+      if (tree) {
+        try {
+          const savedScroll = Number(sessionStorage.getItem("solstice:nav_scroll") || 0);
+          if (savedScroll > 0) tree.scrollTop = savedScroll;
+        } catch {}
+      }
       if (!home && link && tree && link.offsetTop + link.offsetHeight > tree.scrollTop + tree.clientHeight) {
         tree.scrollTop = Math.max(0, link.offsetTop - 90);
       }
@@ -946,7 +956,7 @@
         .split("/admin/")
         .pop()
         .split("/")[0];
-      items.push({
+      const itemObj = {
         name,
         href: top.href,
         section,
@@ -954,7 +964,9 @@
           name: a.textContent.trim(),
           href: a.href,
         })),
-      });
+      };
+      itemObj.iconPath = paths[sectionIcon(itemObj)] || paths.box;
+      items.push(itemObj);
     }
     if (items.length) {
       cachedMenuItems = items;
@@ -1200,7 +1212,7 @@
     root.innerHTML =
       '<link rel="stylesheet" href="' +
       esc(asset) +
-      '/dashboard.css?v=59"><div class="shell"><aside>' +
+      '/dashboard.css?v=60"><div class="shell"><aside>' +
       sidebar() +
       '</aside><div class="scrim" data-act="close-nav"></div><main><div class="main-inner"><header><div class="group">' +
       act("nav", icon("menu", 20), "mobile", t("菜单", "Menu")) +

@@ -65,20 +65,20 @@
 		<title>{{ entityencode(striptags(`${boardinfo.hostname ?? '?'}${(dispatched && dispatched.title) ? ` | ${_(dispatched.title)}` : ''}`), true) }}</title>
 		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 		<meta name="darkreader-lock">
-		<script src="{{ media }}/appearance.js?v=59"></script>
+		<script src="{{ media }}/appearance.js?v=60"></script>
 		{% if (is_admin): %}
-		<link rel="preload" as="style" href="{{ media }}/dashboard.css?v=59">
+		<link rel="preload" as="style" href="{{ media }}/dashboard.css?v=60">
 		{% endif %}
 		{% if (is_openclash): %}
-		<link rel="preload" as="style" href="{{ media }}/openclash.css?v=59">
+		<link rel="preload" as="style" href="{{ media }}/openclash.css?v=60">
 		{% endif %}
 		{% if (is_traffic): %}
 		<link rel="preload" as="style" href="/luci-static/solstice-traffic/traffic.css?v=11">
 		{% endif %}
-		<link rel="stylesheet" href="{{ media }}/cascade.css?v=59">
-		<link rel="stylesheet" media="only screen and (max-width: 854px)" href="{{ media }}/mobile.css?v=59" />
-		<link rel="icon" href="{{ media }}/logo_48.png?v=59" sizes="48x48">
-		<link rel="icon" href="{{ media }}/logo.svg?v=59" sizes="any">
+		<link rel="stylesheet" href="{{ media }}/cascade.css?v=60">
+		<link rel="stylesheet" media="only screen and (max-width: 854px)" href="{{ media }}/mobile.css?v=60" />
+		<link rel="icon" href="{{ media }}/logo_48.png?v=60" sizes="48x48">
+		<link rel="icon" href="{{ media }}/logo.svg?v=60" sizes="any">
 		{% if (node && node.css): %}
 		<link rel="stylesheet" href="{{ resource }}/{{ node.css }}">
 		{% endif %}
@@ -123,13 +123,18 @@
 				var cur = location.pathname.replace(/\/+$/, '');
 				var esc = function(s){ return String(s||'').replace(/[&<>"']/g, function(k){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]; }); };
 				var isHit = function(href){ try { var p = new URL(href, location.href).pathname.replace(/\/+$/, ''); return cur === p || cur.indexOf(p + '/') === 0; } catch(e){ return false; } };
+				var safePath = function(d){ return typeof d === 'string' && /^[0-9A-Za-z .,\-]+$/.test(d) ? '<svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="' + d + '"/></svg>' : ''; };
+				var chev = '<svg class="sol-bn-chev" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>';
 				nav.innerHTML = items.filter(function(it){ return it && it.section !== 'logout'; }).map(function(it){
 					var kids = Array.isArray(it.links) ? it.links : [];
-					if (!kids.length) return '<div class="sol-bn-item' + (isHit(it.href) ? ' on' : '') + '"><i class="sol-bn-med"></i><span>' + esc(it.name) + '</span></div>';
+					var ico = '<i class="sol-bn-med">' + safePath(it.iconPath) + '</i>';
+					if (!kids.length) return '<div class="sol-bn-item' + (isHit(it.href) ? ' on' : '') + '">' + ico + '<span>' + esc(it.name) + '</span></div>';
 					var open = kids.some(function(l){ return isHit(l.href); });
-					return '<div class="sol-bn-grp' + (open ? ' open' : '') + '"><div class="sol-bn-head"><i class="sol-bn-med"></i><span>' + esc(it.name) + '</span></div>' +
+					return '<div class="sol-bn-grp' + (open ? ' open' : '') + '"><div class="sol-bn-head">' + ico + '<span>' + esc(it.name) + '</span>' + chev + '</div>' +
 						(open ? '<div class="sol-bn-sub">' + kids.map(function(l){ return '<div class="sol-bn-leaf' + (isHit(l.href) ? ' on' : '') + '">' + esc(l.name) + '</div>'; }).join('') + '</div>' : '') + '</div>';
 				}).join('');
+				var sc = Number(sessionStorage.getItem('solstice:nav_scroll') || 0);
+				if (sc > 0) nav.scrollTop = sc;
 			} catch(e) {}
 		})();
 		</script>

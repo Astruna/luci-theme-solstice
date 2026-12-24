@@ -541,7 +541,7 @@ html[data-sol-boot] #sol-wait {
   animation: none;
   width: 100%;
   min-height: 100dvh;
-  padding: 18px clamp(20px, 2.4vw, 36px) 28px 268px;
+  padding: 18px clamp(20px, 2.4vw, 36px) 28px calc(268px + clamp(20px, 2.4vw, 36px));
   box-sizing: border-box;
   background: var(--sol-bg);
   color: var(--sol-sub);
@@ -549,7 +549,7 @@ html[data-sol-boot] #sol-wait {
 
 /* When Cross-Document View Transition is actively holding the outgoing frame
    (Chrome/Safari/yab), keep #sol-wait invisible for 550ms; when VT is skipped
-   or unsupported (Radian CEF Alloy, Firefox, cold loads), show skeleton at Frame 0. */
+   or unsupported (Radian CEF Alloy, Ardia, Firefox, cold loads), show skeleton at Frame 0. */
 @supports selector(:active-view-transition) {
   html[data-sol-boot]:active-view-transition #sol-wait {
     opacity: 0;
@@ -558,7 +558,7 @@ html[data-sol-boot] #sol-wait {
 }
 
 html[data-sol-folded="true"] #sol-wait {
-  padding-left: 76px;
+  padding-left: calc(76px + clamp(20px, 2.4vw, 36px));
 }
 
 .sol-rail {
@@ -571,23 +571,107 @@ html[data-sol-folded="true"] #sol-wait {
   flex-direction: column;
   overflow: hidden;
   padding: 20px 14px 14px;
+  box-sizing: border-box;
   border-radius: 0 24px 24px 0;
   background: color-mix(in srgb, var(--sol-glass) 88%, transparent);
+  box-shadow:
+    -1px 0 0 color-mix(in srgb, #ffffff 55%, transparent) inset,
+    12px 0 34px -16px rgba(24, 41, 76, 0.14);
   backdrop-filter: blur(26px) saturate(160%);
   -webkit-backdrop-filter: blur(26px) saturate(160%);
   border-right: 1px solid var(--sol-line);
 }
 
+.sol-rail::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 180px;
+  border-radius: 0 24px 0 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 135% 100% at 22% -12%,
+    rgba(40, 100, 207, 0.14),
+    rgba(37, 175, 151, 0.05) 56%,
+    transparent 80%
+  );
+}
+
+html[data-darkmode="true"] .sol-rail {
+  background: color-mix(in srgb, #141e2d 92%, transparent);
+  box-shadow:
+    -1px 0 0 rgba(255, 255, 255, 0.06) inset,
+    14px 0 40px -14px rgba(0, 0, 0, 0.52);
+}
+
+html[data-darkmode="true"] .sol-rail::before {
+  background: radial-gradient(
+    ellipse 135% 100% at 22% -12%,
+    rgba(56, 189, 248, 0.14),
+    rgba(99, 102, 241, 0.07) 56%,
+    transparent 80%
+  );
+}
+
+.sol-rail > * {
+  position: relative;
+  z-index: 1;
+}
+
 html[data-sol-folded="true"] .sol-rail {
   width: 76px;
-  padding-inline: 10px;
+  padding: 18px 10px 14px;
   align-items: center;
 }
 
+html[data-sol-folded="true"] .sol-rail::before {
+  height: 128px;
+  background: radial-gradient(
+    ellipse 120% 90% at 50% -18%,
+    rgba(40, 100, 207, 0.12),
+    rgba(37, 175, 151, 0.04) 55%,
+    transparent 82%
+  );
+}
+
+html[data-darkmode="true"][data-sol-folded="true"] .sol-rail::before {
+  background: radial-gradient(
+    ellipse 120% 90% at 50% -18%,
+    rgba(56, 189, 248, 0.12),
+    rgba(99, 102, 241, 0.05) 55%,
+    transparent 82%
+  );
+}
+
+html[data-sol-folded="true"] .sol-boot-id {
+  justify-content: center;
+  padding: 0 0 16px;
+}
+
 html[data-sol-folded="true"] .sol-boot-meta,
-html[data-sol-folded="true"] .sol-boot-nav,
+html[data-sol-folded="true"] .sol-bn-head > span,
+html[data-sol-folded="true"] .sol-bn-item > span,
+html[data-sol-folded="true"] .sol-bn-chev,
+html[data-sol-folded="true"] .sol-bn-sub,
 html[data-sol-folded="true"] .sol-boot-foot b {
   display: none;
+}
+
+html[data-sol-folded="true"] .sol-boot-nav {
+  width: 100%;
+  align-items: center;
+}
+
+html[data-sol-folded="true"] .sol-bn-head,
+html[data-sol-folded="true"] .sol-bn-item {
+  padding: 5px 0;
+  justify-content: center;
+}
+
+html[data-sol-folded="true"] .sol-bn-med {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
 }
 
 .sol-boot-id {
@@ -696,12 +780,31 @@ html[data-darkmode="true"] .sol-bm-night {
 }
 
 .sol-bn-med {
-  display: inline-block;
+  display: inline-grid;
+  place-items: center;
   width: 28px;
   height: 28px;
   flex-shrink: 0;
   border-radius: 9px;
   background: color-mix(in srgb, var(--sol-soft) 80%, transparent);
+  color: var(--sol-sub);
+}
+
+.sol-bn-med svg {
+  display: block;
+}
+
+.sol-bn-chev {
+  width: 14px;
+  height: 14px;
+  margin-left: auto;
+  flex-shrink: 0;
+  opacity: 0.45;
+}
+
+.sol-bn-grp.open > .sol-bn-head .sol-bn-chev {
+  transform: rotate(90deg);
+  opacity: 0.72;
 }
 
 .sol-bn-grp.open > .sol-bn-head {
@@ -712,6 +815,7 @@ html[data-darkmode="true"] .sol-bm-night {
 .sol-bn-grp.open > .sol-bn-head .sol-bn-med,
 .sol-bn-item.on .sol-bn-med {
   background: color-mix(in srgb, var(--sol-blue) 14%, transparent);
+  color: var(--sol-blue);
 }
 
 .sol-bn-sub {
@@ -756,8 +860,8 @@ html[data-darkmode="true"] .sol-bm-night {
 .sol-boot-foot {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 12px 4px 0;
+  gap: 8px;
+  padding: 13px 1px 1px;
   border-top: 1px solid var(--sol-line);
   margin-top: auto;
 }
@@ -767,7 +871,7 @@ html[data-darkmode="true"] .sol-bm-night {
   place-items: center;
   width: 34px;
   height: 34px;
-  border-radius: 11px;
+  border-radius: 50%;
   background: var(--sol-soft);
   color: var(--sol-blue);
   font-weight: 600;
@@ -836,7 +940,7 @@ html[data-darkmode="true"] .sol-bm-night {
 
 @media (min-width: 1024px) and (max-width: 1279px) {
   html[data-sol-boot]:not([data-sol-folded="true"]) #sol-wait {
-    padding-left: 240px;
+    padding-left: calc(240px + clamp(20px, 2.4vw, 36px));
   }
   html:not([data-sol-folded="true"]) .sol-rail {
     width: 240px;
@@ -845,7 +949,7 @@ html[data-darkmode="true"] .sol-bm-night {
 
 @media (min-width: 1600px) and (max-width: 2199px) {
   html[data-sol-boot]:not([data-sol-folded="true"]) #sol-wait {
-    padding-left: 284px;
+    padding-left: calc(284px + clamp(20px, 2.4vw, 36px));
   }
   html:not([data-sol-folded="true"]) .sol-rail {
     width: 284px;
@@ -854,7 +958,7 @@ html[data-darkmode="true"] .sol-bm-night {
 
 @media (min-width: 2200px) {
   html[data-sol-boot]:not([data-sol-folded="true"]) #sol-wait {
-    padding-left: 300px;
+    padding-left: calc(300px + clamp(20px, 2.4vw, 36px));
   }
   html:not([data-sol-folded="true"]) .sol-rail {
     width: 300px;
@@ -864,7 +968,7 @@ html[data-darkmode="true"] .sol-bm-night {
 @media (max-width: 1023px) {
   html[data-sol-boot] #sol-wait {
     display: block !important;
-    padding: 12px 14px;
+    padding: 14px 14px 22px;
   }
   .sol-rail {
     display: none;

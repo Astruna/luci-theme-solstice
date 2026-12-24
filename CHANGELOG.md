@@ -5,6 +5,9 @@ GitHub Releases and the in-page updater (`latest.json`) automatically sync relea
 
 ## [Unreleased]
 
+### Polish / 优化
+- **Non-View-Transition Boot Continuity / 非 View Transitions 浏览器切页骨架像素对齐**: Aligned `#sol-wait` left gutter (`calc(side-w + gutter)`), Day/Night sidebar glass/shadow/ambient radial glow, folded icon rail, cached real sidebar SVG icons (validated path-only), and sidebar scroll position so browsers without Cross-Document View Transitions (e.g. Ardia / CEF / Firefox) transition with minimal visual shift.
+
 ## v1.0 (2026-12-24)
 
 ### Highlights / 核心特性
