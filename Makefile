@@ -3,7 +3,7 @@ include $(TOPDIR)/rules.mk
 LUCI_TITLE:=Solstice - responsive LuCI dashboard and theme
 LUCI_DEPENDS:=+luci-base +luci-mod-status
 LUCI_PKGARCH:=all
-PKG_VERSION:=0.1.0
+PKG_VERSION:=1.0
 PKG_RELEASE:=1
 PKG_LICENSE:=Apache-2.0
 CONFIG_LUCI_CSSTIDY:=

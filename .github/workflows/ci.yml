@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [develop, beta, master]
   pull_request:
-    branches: [main]
+    branches: [develop, beta, master]
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -31,21 +31,18 @@ jobs:
           sh -n install.sh
           sh -n root/usr/libexec/solstice/update.sh
           sh -n root/etc/uci-defaults/90_luci-theme-solstice
-          python3 -m py_compile tools/package.py
+          python3 -m py_compile tools/package.py tools/extract_changelog.py
 
-      - name: Updater & installer end-to-end suite
+      - name: Run Updater & Installer verification suite
         run: node tests/updater.cjs
 
       - name: Package .tar.gz & .ipk dry-run
         run: python3 tools/package.py --ipk --release-meta
 
-      - name: Install Playwright Chromium for UI release gate
+      - name: Run Playwright browser regression & release gate
         run: |
           npm install --no-save playwright-core
           npx playwright-core install chromium
-
-      - name: Run browser regression & release-gate suites
-        run: |
           node tests/dashboard.cjs
           node tests/openclash.cjs
           node tests/release-gate.cjs

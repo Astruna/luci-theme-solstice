@@ -3,8 +3,8 @@
 # Source: https://github.com/Astruna/luci-theme-solstice
 #
 # Usage:
-#   sh -c "$(wget -qO- https://raw.githubusercontent.com/Astruna/luci-theme-solstice/main/install.sh)"
-#   sh install.sh [--version v0.1.0] [--no-activate] [--uninstall]
+#   sh -c "$(wget -qO- https://raw.githubusercontent.com/Astruna/luci-theme-solstice/master/install.sh)"
+#   sh install.sh [--version v1.0] [--no-activate] [--uninstall]
 set -eu
 
 REPO="Astruna/luci-theme-solstice"
@@ -41,7 +41,7 @@ while [ "$#" -gt 0 ]; do
 Solstice Theme Installer (OpenWrt 23.05+)
 
 Options:
-  --version <ver>  Install a specific release tag (e.g. v0.1.0) or "latest" (default)
+  --version <ver>  Install a specific release tag (e.g. v1.0 or v1.0-rc1) or "latest" (default)
   --activate       Set Solstice as the active LuCI theme after install (default)
   --no-activate    Install only; keep current LuCI theme active
   --uninstall      Remove Solstice and switch back to Bootstrap if active
@@ -220,11 +220,11 @@ if (!data || type(data) != 'object') {
 }
 
 function isSafeVer(v) {
-	return type(v) == 'string' && !!match(v, /^[0-9]+\.[0-9]+\.[0-9]+(?:-[A-Za-z0-9._-]+)?$/);
+	return type(v) == 'string' && !!match(v, /^[0-9]+\.[0-9]+(?:\.[0-9]+)?(?:-[A-Za-z0-9._-]+)?$/);
 }
 
 function isSafeTag(t) {
-	return type(t) == 'string' && !!match(t, /^v?[0-9]+\.[0-9]+\.[0-9]+(?:-[A-Za-z0-9._-]+)?$/);
+	return type(t) == 'string' && !!match(t, /^v?[0-9]+\.[0-9]+(?:\.[0-9]+)?(?:-[A-Za-z0-9._-]+)?$/);
 }
 
 function isSafeName(n) {

@@ -119,10 +119,10 @@ Most LuCI themes suffer from harsh white/black flashes on every menu switch beca
 Run on your OpenWrt 23.05+ router via SSH (auto-detects `opkg` / `apk`, verifies SHA256, and activates Solstice):
 
 ```sh
-sh -c "$(wget -qO- https://raw.githubusercontent.com/Astruna/luci-theme-solstice/main/install.sh)"
+sh -c "$(wget -qO- https://raw.githubusercontent.com/Astruna/luci-theme-solstice/master/install.sh)"
 ```
 
-Optional flags: `--no-activate` (install without switching active theme), `--version v0.1.0`, or `--uninstall`.
+Optional flags: `--no-activate` (install without switching active theme), `--version v1.0` (or `v1.0-rc1`), or `--uninstall`.
 After installation, future updates can be checked and installed directly inside **System → Solstice Settings → Version & Updates**.
 
 ### Build from OpenWrt SDK
@@ -139,7 +139,7 @@ Install the generated `.ipk` (OpenWrt 23.05 / 24.10) or `.apk` (OpenWrt 25.12+) 
 
 ```sh
 python3 tools/package.py
-# Outputs: dist/luci-theme-solstice-0.1.0.tar.gz
+# Outputs: dist/luci-theme-solstice-1.0.tar.gz
 ```
 
 ### Fallback / Recovery

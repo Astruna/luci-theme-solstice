@@ -101,7 +101,7 @@ function sha256(buf) {
   execFileSync("python3", [path.join(ROOT, "tools/package.py"), "--release-meta", "--notes", "Initial release"], {
     cwd: ROOT,
   });
-  const tarPath = path.join(ROOT, "dist/luci-theme-solstice-0.1.0.tar.gz");
+  const tarPath = path.join(ROOT, "dist/luci-theme-solstice-1.0.tar.gz");
   const latestMetaPath = path.join(ROOT, "dist/latest.json");
   const sumsPath = path.join(ROOT, "dist/SHA256SUMS");
   assert(fs.existsSync(tarPath), "Tarball must be created");
@@ -133,17 +133,17 @@ function sha256(buf) {
       const assets = {};
       if (serveIpk) {
         assets.ipk = {
-          name: "luci-theme-solstice_0.2.0-1_all.ipk",
+          name: "luci-theme-solstice_1.0-1_all.ipk",
           sha256: fakeIpkHash,
         };
       }
       assets.tar = {
-        name: badAssetName ? "../evil-solstice.tar.gz" : "luci-theme-solstice-0.2.0.tar.gz",
+        name: badAssetName ? "../evil-solstice.tar.gz" : "luci-theme-solstice-1.0.tar.gz",
         ...(omitHash ? {} : { sha256: corruptHash ? "0".repeat(64) : tarHash }),
       };
       const body = {
-        version: "0.2.0",
-        tag: "v0.2.0",
+        version: "1.0",
+        tag: "v1.0",
         notes: "- Added GitHub one-click updater\n- Improved performance",
         published_at: "2026-12-24T12:00:00Z",
         assets,
@@ -155,18 +155,18 @@ function sha256(buf) {
     if (req.url === "/repos/Astruna/luci-theme-solstice/releases/latest") {
       const base = `http://127.0.0.1:${server.address().port}`;
       const body = {
-        tag_name: "v0.2.0",
+        tag_name: "v1.0",
         body: "API fallback release notes",
         published_at: "2026-12-24T12:00:00Z",
-        html_url: `${base}/Astruna/luci-theme-solstice/releases/tag/v0.2.0`,
+        html_url: `${base}/Astruna/luci-theme-solstice/releases/tag/v1.0`,
         assets: [
           {
-            name: "luci-theme-solstice-0.2.0.tar.gz",
-            browser_download_url: `${base}/Astruna/luci-theme-solstice/releases/download/v0.2.0/luci-theme-solstice-0.2.0.tar.gz`,
+            name: "luci-theme-solstice-1.0.tar.gz",
+            browser_download_url: `${base}/Astruna/luci-theme-solstice/releases/download/v1.0/luci-theme-solstice-1.0.tar.gz`,
           },
           {
             name: "SHA256SUMS",
-            browser_download_url: `${base}/Astruna/luci-theme-solstice/releases/download/v0.2.0/SHA256SUMS`,
+            browser_download_url: `${base}/Astruna/luci-theme-solstice/releases/download/v1.0/SHA256SUMS`,
           },
         ],
       };
@@ -174,17 +174,17 @@ function sha256(buf) {
       return res.end(JSON.stringify(body));
     }
 
-    if (req.url === "/Astruna/luci-theme-solstice/releases/download/v0.2.0/SHA256SUMS") {
+    if (req.url === "/Astruna/luci-theme-solstice/releases/download/v1.0/SHA256SUMS") {
       res.writeHead(200, { "Content-Type": "text/plain" });
-      return res.end(`${corruptHash ? "f".repeat(64) : tarHash}  luci-theme-solstice-0.2.0.tar.gz\n`);
+      return res.end(`${corruptHash ? "f".repeat(64) : tarHash}  luci-theme-solstice-1.0.tar.gz\n`);
     }
 
-    if (req.url === "/Astruna/luci-theme-solstice/releases/download/v0.2.0/luci-theme-solstice-0.2.0.tar.gz") {
+    if (req.url === "/Astruna/luci-theme-solstice/releases/download/v1.0/luci-theme-solstice-1.0.tar.gz") {
       res.writeHead(200, { "Content-Type": "application/gzip" });
       return res.end(tarBytes);
     }
 
-    if (req.url === "/Astruna/luci-theme-solstice/releases/download/v0.2.0/luci-theme-solstice_0.2.0-1_all.ipk") {
+    if (req.url === "/Astruna/luci-theme-solstice/releases/download/v1.0/luci-theme-solstice_1.0-1_all.ipk") {
       res.writeHead(200, { "Content-Type": "application/octet-stream" });
       return res.end(fakeIpkBytes);
     }
@@ -204,7 +204,7 @@ function sha256(buf) {
   try {
     fs.mkdirSync(path.join(fakeRoot, "usr/share/solstice"), { recursive: true });
     fs.mkdirSync(path.join(fakeRoot, "etc/config"), { recursive: true });
-    fs.writeFileSync(path.join(fakeRoot, "usr/share/solstice/version"), "0.1.0\n");
+    fs.writeFileSync(path.join(fakeRoot, "usr/share/solstice/version"), "1.0-rc1\n");
     const customCfg = "config solstice 'main'\n\toption appearance 'night'\n\toption poll_interval '10'\n";
     fs.writeFileSync(path.join(fakeRoot, "etc/config/solstice"), customCfg);
 
@@ -232,15 +232,15 @@ function sha256(buf) {
     const ver = await runUpd("version");
     assert.equal(ver.status, 0);
     assert.equal(ver.json.ok, true);
-    assert.equal(ver.json.current, "0.1.0");
+    assert.equal(ver.json.current, "1.0-rc1");
     assert.equal(ver.json.pkg_mgr, "tar");
 
-    // 5. check via latest.json
+    // 5. check via latest.json (1.0-rc1 -> 1.0)
     const chk = await runUpd("check");
     assert.equal(chk.status, 0);
     assert.equal(chk.json.ok, true);
     assert.equal(chk.json.has_update, true);
-    assert.equal(chk.json.latest, "0.2.0");
+    assert.equal(chk.json.latest, "1.0");
     assert.equal(chk.json.sha256, tarHash);
 
     // 6. check via GitHub Releases API fallback
@@ -249,7 +249,7 @@ function sha256(buf) {
     assert.equal(chkApi.status, 0);
     assert.equal(chkApi.json.ok, true);
     assert.equal(chkApi.json.has_update, true);
-    assert.equal(chkApi.json.latest, "0.2.0");
+    assert.equal(chkApi.json.latest, "1.0");
     assert.match(chkApi.json.sums_url, /SHA256SUMS$/);
     mode = "latest";
 
@@ -259,7 +259,7 @@ function sha256(buf) {
     assert.notEqual(badUpg.status, 0);
     assert.equal(badUpg.json.ok, false);
     assert.match(badUpg.json.error, /SHA256 checksum mismatch/);
-    assert.equal(fs.readFileSync(path.join(fakeRoot, "usr/share/solstice/version"), "utf8").trim(), "0.1.0");
+    assert.equal(fs.readFileSync(path.join(fakeRoot, "usr/share/solstice/version"), "utf8").trim(), "1.0-rc1");
     corruptHash = false;
 
     // 7b. upgrade fails closed when SHA256 is missing
@@ -297,16 +297,16 @@ function sha256(buf) {
     const ipkJson = JSON.parse(ipkRes.stdout.trim());
     assert.equal(ipkJson.ok, true);
     assert.equal(ipkJson.pkg_mgr, "ipk");
-    assert.match(fs.readFileSync(opkgLog, "utf8"), /install --force-reinstall .*luci-theme-solstice_0\.2\.0-1_all\.ipk/);
+    assert.match(fs.readFileSync(opkgLog, "utf8"), /install --force-reinstall .*luci-theme-solstice_1\.0-1_all\.ipk/);
     serveIpk = false;
 
     // 8. upgrade succeeds with valid SHA256 & preserves /etc/config/solstice
     const okUpg = await runUpd("upgrade");
     assert.equal(okUpg.status, 0, okUpg.stderr);
     assert.equal(okUpg.json.ok, true);
-    assert.equal(okUpg.json.from, "0.1.0");
-    assert.equal(okUpg.json.to, "0.2.0");
-    assert.equal(fs.readFileSync(path.join(fakeRoot, "usr/share/solstice/version"), "utf8").trim(), "0.2.0");
+    assert.equal(okUpg.json.from, "1.0-rc1");
+    assert.equal(okUpg.json.to, "1.0");
+    assert.equal(fs.readFileSync(path.join(fakeRoot, "usr/share/solstice/version"), "utf8").trim(), "1.0");
     assert.equal(fs.readFileSync(path.join(fakeRoot, "etc/config/solstice"), "utf8"), customCfg, "User /etc/config/solstice must be preserved!");
     assert(fs.existsSync(path.join(fakeRoot, "www/luci-static/solstice/cascade.css")), "Theme assets must be installed");
 
@@ -314,7 +314,7 @@ function sha256(buf) {
     const chkAfter = await runUpd("check");
     assert.equal(chkAfter.json.ok, true);
     assert.equal(chkAfter.json.has_update, false);
-    assert.equal(chkAfter.json.current, "0.2.0");
+    assert.equal(chkAfter.json.current, "1.0");
 
     // 10. install.sh fresh install + uninstall
     const freshRoot = path.join(workDir, "fresh-root");
@@ -324,7 +324,7 @@ function sha256(buf) {
     assert.match(instRes.stdout, /SHA256 verified/);
     assert(fs.existsSync(path.join(freshRoot, "www/luci-static/solstice/cascade.css")));
     assert(fs.existsSync(path.join(freshRoot, "usr/libexec/solstice/update.sh")));
-    assert.equal(fs.readFileSync(path.join(freshRoot, "usr/share/solstice/version"), "utf8").trim(), "0.2.0");
+    assert.equal(fs.readFileSync(path.join(freshRoot, "usr/share/solstice/version"), "utf8").trim(), "1.0");
 
     const uninstRes = await runSh(INSTALL_SH, ["--uninstall"], { ...env, SOLSTICE_ROOT: freshRoot });
     assert.equal(uninstRes.status, 0, uninstRes.stderr || uninstRes.stdout);

@@ -119,10 +119,10 @@
 在 OpenWrt 23.05+ 路由器 SSH 中执行（自动识别 `opkg` / `apk`、校验 SHA256 并启用 Solstice）：
 
 ```sh
-sh -c "$(wget -qO- https://raw.githubusercontent.com/Astruna/luci-theme-solstice/main/install.sh)"
+sh -c "$(wget -qO- https://raw.githubusercontent.com/Astruna/luci-theme-solstice/master/install.sh)"
 ```
 
-可选参数：`--no-activate`（仅安装不切换当前主题）、`--version v0.1.0` 或 `--uninstall`（卸载并回退至 Bootstrap）。
+可选参数：`--no-activate`（仅安装不切换当前主题）、`--version v1.0`（或 `v1.0-rc1`）或 `--uninstall`（卸载并回退至 Bootstrap）。
 安装完成后，后续可在 **系统 → Solstice 设置 → 版本与更新** 中直接检查并一键更新。
 
 ### 通过 OpenWrt SDK 编译
@@ -139,7 +139,7 @@ make package/luci-theme-solstice/compile V=s
 
 ```sh
 python3 tools/package.py
-# 生成 dist/luci-theme-solstice-0.1.0.tar.gz
+# 生成 dist/luci-theme-solstice-1.0.tar.gz
 ```
 
 ### 命令行回退
