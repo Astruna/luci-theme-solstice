@@ -5,6 +5,15 @@ GitHub Releases and the in-page updater (`latest.json`) automatically sync relea
 
 ## [Unreleased]
 
+## v1.0 (2026-12-24)
+
+### Highlights / 核心特性
+- **Zero-Flicker Multi-Page Navigation / 全站切页零闪屏**: Pre-paint appearance & rail restoration (`appearance.js`), Cross-Document View Transitions, progressive fallback for Firefox / CEF / Radian Alloy, and `sessionStorage` wave continuity.
+- **Standalone Air V Architecture / 零 Bootstrap 独立运行时**: Completely independent CSS, ucode templates (`header.ut` / `footer.ut` / `sysauth.ut`), sidebar menu runtime, and mobile-adapted standalone login screen.
+- **Modern Observatory Dashboard / 现代系统总览**: Real-time WAN waveform, thermal & health meters, dual-LED RJ45 faceplate, tri-band Wi-Fi tiles, WireGuard tunnel cards, multi-upstream pairing, 45+ core services (including ACME / DDNS / SQM via UCI), and full-width IPv4/IPv6 device inventory with 16 hardware icons & one-click static DHCP binding.
+- **Non-Invasive Plugin Adaptation / 无侵入第三方适配**: OpenClash 4-layer cockpit (with master power toggle & version-pill modal), Dockerman, iStore, SmartDNS, and cross-OS frosted custom dropdowns.
+- **Built-in Updater & One-Line Installer / 在线更新与一键安装**: Hardened GitHub Releases updater with fail-closed SHA256 verification and OpenWrt 23.05+ POSIX ERE `ucode` compatibility inside **System → Solstice Settings** (auto-detects companion `luci-app-solstice-traffic`) plus one-line `install.sh`.
+
 ## v1.0-rc2 (2026-12-24)
 
 ### Fixes / 修复
