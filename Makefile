@@ -16,6 +16,9 @@ endef
 define Package/luci-theme-solstice/postinst
 #!/bin/sh
 [ -n "$${IPKG_INSTROOT}" ] && exit 0
+if [ -x /etc/uci-defaults/90_luci-theme-solstice ]; then
+  sh /etc/uci-defaults/90_luci-theme-solstice && rm -f /etc/uci-defaults/90_luci-theme-solstice
+fi
 rm -rf /tmp/luci-indexcache* /tmp/luci-modulecache 2>/dev/null || true
 [ -x /etc/init.d/rpcd ] && /etc/init.d/rpcd reload >/dev/null 2>&1 || true
 exit 0

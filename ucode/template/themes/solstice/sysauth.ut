@@ -19,26 +19,31 @@
 	<div class="sol-login-arcs" aria-hidden="true">
 		<svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" fill="none">
 			<defs>
-				<radialGradient id="sol_orb_l" cx="50%" cy="50%" r="50%">
-					<stop offset="0%" stop-color="var(--sol-orb-1)" stop-opacity="1"/>
-					<stop offset="68%" stop-color="var(--sol-orb-1)" stop-opacity="0.28"/>
-					<stop offset="100%" stop-color="var(--sol-orb-1)" stop-opacity="0"/>
+				<radialGradient id="sol_zenith" cx="50%" cy="32%" r="48%">
+					<stop offset="0%" stop-color="var(--sol-zenith-1)" stop-opacity="1"/>
+					<stop offset="100%" stop-color="var(--sol-zenith-2)" stop-opacity="0"/>
 				</radialGradient>
-				<radialGradient id="sol_orb_r" cx="50%" cy="50%" r="50%">
-					<stop offset="0%" stop-color="var(--sol-orb-2)" stop-opacity="1"/>
-					<stop offset="68%" stop-color="var(--sol-orb-2)" stop-opacity="0.26"/>
-					<stop offset="100%" stop-color="var(--sol-orb-2)" stop-opacity="0"/>
-				</radialGradient>
+				<linearGradient id="sol_w1" x1="0" y1="450" x2="1440" y2="900" gradientUnits="userSpaceOnUse">
+					<stop offset="0%" stop-color="var(--sol-wave-1a)"/>
+					<stop offset="100%" stop-color="var(--sol-wave-1b)"/>
+				</linearGradient>
+				<linearGradient id="sol_w2" x1="0" y1="560" x2="1440" y2="900" gradientUnits="userSpaceOnUse">
+					<stop offset="0%" stop-color="var(--sol-wave-2a)"/>
+					<stop offset="100%" stop-color="var(--sol-wave-2b)"/>
+				</linearGradient>
+				<linearGradient id="sol_w3" x1="0" y1="690" x2="1440" y2="900" gradientUnits="userSpaceOnUse">
+					<stop offset="0%" stop-color="var(--sol-wave-3a)"/>
+					<stop offset="100%" stop-color="var(--sol-wave-3b)"/>
+				</linearGradient>
 			</defs>
-			<!-- Architectural Dual-Orb Solstice Eclipse Motif (echoing V3 mark) -->
-			<circle cx="565" cy="445" r="390" fill="url(#sol_orb_l)"/>
-			<circle cx="875" cy="455" r="390" fill="url(#sol_orb_r)"/>
-			<circle cx="565" cy="445" r="335" stroke="var(--sol-arc-1)" stroke-width="1.15"/>
-			<circle cx="875" cy="455" r="335" stroke="var(--sol-arc-2)" stroke-width="1.15"/>
-			<circle cx="720" cy="450" r="540" stroke="var(--sol-arc-3)" stroke-width="1" stroke-dasharray="3 8"/>
-			<circle cx="315" cy="230" r="2.2" fill="var(--sol-star)"/>
-			<circle cx="1135" cy="655" r="2" fill="var(--sol-star)"/>
-			<circle cx="1065" cy="215" r="1.6" fill="var(--sol-star)"/>
+			<!-- BG-1: Layered Translucent Porcelain Silk Waves (Solstice Air V) -->
+			<circle cx="720" cy="300" r="520" fill="url(#sol_zenith)"/>
+			<path d="M0 580 C340 438, 650 510, 945 574 C1170 622, 1316 545, 1440 502 L1440 900 L0 900 Z" fill="url(#sol_w1)"/>
+			<path d="M0 580 C340 438, 650 510, 945 574 C1170 622, 1316 545, 1440 502" stroke="var(--sol-rim-1)" stroke-width="1.5"/>
+			<path d="M0 668 C382 592, 698 734, 1080 644 C1248 604, 1361 635, 1440 654 L1440 900 L0 900 Z" fill="url(#sol_w2)"/>
+			<path d="M0 668 C382 592, 698 734, 1080 644 C1248 604, 1361 635, 1440 654" stroke="var(--sol-rim-2)" stroke-width="1.5"/>
+			<path d="M0 772 C428 701, 878 810, 1440 730 L1440 900 L0 900 Z" fill="url(#sol_w3)"/>
+			<path d="M0 772 C428 701, 878 810, 1440 730" stroke="var(--sol-rim-3)" stroke-width="1.35"/>
 		</svg>
 	</div>
 
@@ -56,22 +61,33 @@
 			<div class="sol-login-emblem" aria-hidden="true">
 				<svg class="sol-brand-svg" viewBox="0 0 64 64" aria-hidden="true">
 					<defs>
-						<linearGradient id="li_dbg" x1="10" y1="2" x2="54" y2="62" gradientUnits="userSpaceOnUse"><stop stop-color="#FAFCFF"/><stop offset=".55" stop-color="#E7F1FF"/><stop offset="1" stop-color="#CCE0FE"/></linearGradient>
-						<linearGradient id="li_dm" x1="14" y1="18" x2="40" y2="48" gradientUnits="userSpaceOnUse"><stop stop-color="#4B93FA"/><stop offset="1" stop-color="#1E4FD6"/></linearGradient>
-						<linearGradient id="li_dg" x1="26" y1="18" x2="50" y2="48" gradientUnits="userSpaceOnUse"><stop stop-color="#93C5FD" stop-opacity=".52"/><stop offset="1" stop-color="#3B82F6" stop-opacity=".22"/></linearGradient>
-						<linearGradient id="li_nbg" x1="8" y1="2" x2="56" y2="62" gradientUnits="userSpaceOnUse"><stop stop-color="#6CB2FF"/><stop offset=".5" stop-color="#3574F0"/><stop offset="1" stop-color="#1F4CC2"/></linearGradient>
-						<linearGradient id="li_nm" x1="14" y1="18" x2="40" y2="48" gradientUnits="userSpaceOnUse"><stop stop-color="#FFFFFF"/><stop offset="1" stop-color="#DBEAFE"/></linearGradient>
-						<linearGradient id="li_ng" x1="26" y1="18" x2="50" y2="48" gradientUnits="userSpaceOnUse"><stop stop-color="#BAE6FD" stop-opacity=".62"/><stop offset="1" stop-color="#FFFFFF" stop-opacity=".26"/></linearGradient>
+						<linearGradient id="li_dbg" x1="8" y1="2" x2="56" y2="62" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="55%" stop-color="#EDF3FC"/><stop offset="100%" stop-color="#DCE7F7"/></linearGradient>
+						<radialGradient id="li_dgl" cx="32" cy="24" r="26" gradientUnits="userSpaceOnUse"><stop stop-color="#A8E5DC" stop-opacity=".32"/><stop offset="1" stop-color="#A8E5DC" stop-opacity="0"/></radialGradient>
+						<linearGradient id="li_dsu" x1="22" y1="16" x2="42" y2="38" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#3B77E8"/><stop offset="100%" stop-color="#2460CC"/></linearGradient>
+						<linearGradient id="li_nbg" x1="8" y1="2" x2="56" y2="62" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#22334D"/><stop offset="52%" stop-color="#172336"/><stop offset="100%" stop-color="#101927"/></linearGradient>
+						<radialGradient id="li_ngl" cx="32" cy="24" r="26" gradientUnits="userSpaceOnUse"><stop stop-color="#3B82F6" stop-opacity=".28"/><stop offset="1" stop-color="#3B82F6" stop-opacity="0"/></radialGradient>
+						<linearGradient id="li_nsu" x1="22" y1="16" x2="42" y2="38" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#EEF4FF"/><stop offset="100%" stop-color="#90BAFF"/></linearGradient>
+						<clipPath id="li_w4c"><path d="M0 0 H64 V46.1 A43.8 43.8 0 0 0 0 46.1 Z"/></clipPath>
 					</defs>
 					<g class="sol-bm-day">
 						<rect width="64" height="64" fill="url(#li_dbg)"/>
-						<circle cx="26.5" cy="32" r="13.5" fill="url(#li_dm)"/>
-						<circle cx="37.5" cy="32" r="13.5" fill="url(#li_dg)" stroke="#FFFFFF" stroke-opacity=".82" stroke-width="1.4"/>
+						<rect width="64" height="64" fill="url(#li_dgl)"/>
+						<circle cx="32" cy="30.5" r="12.8" fill="url(#li_dsu)" clip-path="url(#li_w4c)"/>
+						<g fill="none" stroke-linecap="round">
+							<path d="M13.1 42.6 A38.4 38.4 0 0 1 50.9 42.6" stroke="#2460CC" stroke-opacity=".92" stroke-width="3.2"/>
+							<path d="M19.4 46.4 A32.2 32.2 0 0 1 44.6 46.4" stroke="#1E7A9E" stroke-opacity=".72" stroke-width="3.0"/>
+							<path d="M25.1 50.9 A26.0 26.0 0 0 1 38.9 50.9" stroke="#0E9488" stroke-opacity=".55" stroke-width="2.8"/>
+						</g>
 					</g>
 					<g class="sol-bm-night">
 						<rect width="64" height="64" fill="url(#li_nbg)"/>
-						<circle cx="26.5" cy="32" r="13.5" fill="url(#li_nm)"/>
-						<circle cx="37.5" cy="32" r="13.5" fill="url(#li_ng)" stroke="#FFFFFF" stroke-opacity=".55" stroke-width="1.4"/>
+						<rect width="64" height="64" fill="url(#li_ngl)"/>
+						<circle cx="32" cy="30.5" r="12.8" fill="url(#li_nsu)" clip-path="url(#li_w4c)"/>
+						<g fill="none" stroke-linecap="round">
+							<path d="M13.1 42.6 A38.4 38.4 0 0 1 50.9 42.6" stroke="#90BAFF" stroke-opacity=".94" stroke-width="3.2"/>
+							<path d="M19.4 46.4 A32.2 32.2 0 0 1 44.6 46.4" stroke="#78C9E8" stroke-opacity=".74" stroke-width="3.0"/>
+							<path d="M25.1 50.9 A26.0 26.0 0 0 1 38.9 50.9" stroke="#6CDBBD" stroke-opacity=".58" stroke-width="2.8"/>
+						</g>
 					</g>
 				</svg>
 			</div>

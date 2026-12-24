@@ -1045,7 +1045,7 @@
         : `<button type="button" class="dev-av" data-dev="${idx}" title="${esc(d.name)}" aria-label="${esc(d.name)}"><img src="${esc(d.img)}" alt="${esc(d.name)}" loading="lazy" referrerpolicy="no-referrer"><span>${esc(d.name[0].toUpperCase())}</span></button>`,
     ).join("");
     root.innerHTML = `
-      <link rel="stylesheet" href="${esc(media)}/openclash.css?v=44">
+      <link rel="stylesheet" href="${esc(media)}/openclash.css?v=51">
       <div class="grid">
         <div class="notice-strip" id="noticeStrip" hidden>
           <span class="chip blue" style="padding:2px 7px;font-size:11px;">${t("公告", "Notice")}</span>

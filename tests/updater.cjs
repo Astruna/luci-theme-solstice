@@ -53,6 +53,7 @@ const json = (s) => JSON.parse(s);
 const trim = (s) => String(s || "").trim();
 const lc = (s) => String(s || "").toLowerCase();
 const replace = (s, re, rep) => String(s || "").replace(re, rep);
+const match = (s, re) => String(s || "").match(re);
 const index = (s, sub) => String(s || "").indexOf(sub);
 const substr = (s, start, len) => {
   const str = String(s || "");
@@ -72,9 +73,9 @@ const warn = (s) => process.stderr.write(String(s));
 const exit = (c) => process.exit(c || 0);
 
 new Function(
-  "ARGV","readfile","json","trim","lc","replace","index","substr","length","split","int","type","sprintf","print","warn","exit",
+  "ARGV","readfile","json","trim","lc","replace","match","index","substr","length","split","int","type","sprintf","print","warn","exit",
   code
-)(ARGV, readfile, json, trim, lc, replace, index, substr, length, split, int, type, sprintf, print, warn, exit);
+)(ARGV, readfile, json, trim, lc, replace, match, index, substr, length, split, int, type, sprintf, print, warn, exit);
 `,
     { mode: 0o755 }
   );
@@ -118,23 +119,34 @@ function sha256(buf) {
   // 2. Spin up mock GitHub HTTP server
   let mode = "latest";
   let corruptHash = false;
+  let omitHash = false;
+  let badAssetName = false;
+  let serveIpk = false;
+  const fakeIpkBytes = Buffer.from("FAKE_IPK_PACKAGE_DATA");
+  const fakeIpkHash = sha256(fakeIpkBytes);
   const server = http.createServer((req, res) => {
     if (req.url === "/Astruna/luci-theme-solstice/releases/latest/download/latest.json") {
       if (mode === "api-fallback") {
         res.writeHead(404);
         return res.end("Not Found");
       }
+      const assets = {};
+      if (serveIpk) {
+        assets.ipk = {
+          name: "luci-theme-solstice_0.2.0-1_all.ipk",
+          sha256: fakeIpkHash,
+        };
+      }
+      assets.tar = {
+        name: badAssetName ? "../evil-solstice.tar.gz" : "luci-theme-solstice-0.2.0.tar.gz",
+        ...(omitHash ? {} : { sha256: corruptHash ? "0".repeat(64) : tarHash }),
+      };
       const body = {
         version: "0.2.0",
         tag: "v0.2.0",
         notes: "- Added GitHub one-click updater\n- Improved performance",
         published_at: "2026-12-24T12:00:00Z",
-        assets: {
-          tar: {
-            name: "luci-theme-solstice-0.2.0.tar.gz",
-            sha256: corruptHash ? "0".repeat(64) : tarHash,
-          },
-        },
+        assets,
       };
       res.writeHead(200, { "Content-Type": "application/json" });
       return res.end(JSON.stringify(body));
@@ -170,6 +182,11 @@ function sha256(buf) {
     if (req.url === "/Astruna/luci-theme-solstice/releases/download/v0.2.0/luci-theme-solstice-0.2.0.tar.gz") {
       res.writeHead(200, { "Content-Type": "application/gzip" });
       return res.end(tarBytes);
+    }
+
+    if (req.url === "/Astruna/luci-theme-solstice/releases/download/v0.2.0/luci-theme-solstice_0.2.0-1_all.ipk") {
+      res.writeHead(200, { "Content-Type": "application/octet-stream" });
+      return res.end(fakeIpkBytes);
     }
 
     res.writeHead(404);
@@ -244,6 +261,44 @@ function sha256(buf) {
     assert.match(badUpg.json.error, /SHA256 checksum mismatch/);
     assert.equal(fs.readFileSync(path.join(fakeRoot, "usr/share/solstice/version"), "utf8").trim(), "0.1.0");
     corruptHash = false;
+
+    // 7b. upgrade fails closed when SHA256 is missing
+    omitHash = true;
+    const noHashUpg = await runUpd("upgrade");
+    assert.notEqual(noHashUpg.status, 0);
+    assert.equal(noHashUpg.json.ok, false);
+    assert.match(noHashUpg.json.error, /missing valid SHA256/);
+    omitHash = false;
+
+    // 7c. path-traversal asset name is rejected
+    badAssetName = true;
+    const badNameUpg = await runUpd("upgrade");
+    assert.notEqual(badNameUpg.status, 0);
+    assert.equal(badNameUpg.json.ok, false);
+    assert.match(badNameUpg.json.error, /No compatible release asset/);
+    badAssetName = false;
+
+    // 7d. opkg (.ipk) asset dispatch works (verifies ipk|opkg case branch)
+    serveIpk = true;
+    const fakeBin = path.join(workDir, "bin");
+    fs.mkdirSync(fakeBin, { recursive: true });
+    const opkgLog = path.join(workDir, "opkg.called");
+    fs.writeFileSync(
+      path.join(fakeBin, "opkg"),
+      `#!/bin/sh\nprintf '%s\\n' "$*" > "${opkgLog}"\nexit 0\n`,
+      { mode: 0o755 }
+    );
+    const ipkRes = await runSh(UPDATE_SH, ["upgrade"], {
+      ...env,
+      SOLSTICE_PKG_MGR: "opkg",
+      PATH: `${fakeBin}:${env.PATH}`,
+    });
+    assert.equal(ipkRes.status, 0, ipkRes.stderr || ipkRes.stdout);
+    const ipkJson = JSON.parse(ipkRes.stdout.trim());
+    assert.equal(ipkJson.ok, true);
+    assert.equal(ipkJson.pkg_mgr, "ipk");
+    assert.match(fs.readFileSync(opkgLog, "utf8"), /install --force-reinstall .*luci-theme-solstice_0\.2\.0-1_all\.ipk/);
+    serveIpk = false;
 
     // 8. upgrade succeeds with valid SHA256 & preserves /etc/config/solstice
     const okUpg = await runUpd("upgrade");

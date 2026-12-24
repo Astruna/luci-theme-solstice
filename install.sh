@@ -61,8 +61,15 @@ err() { printf '[solstice] ERROR: %s\n' "$*" >&2; }
 die() { err "$*"; exit 1; }
 
 TMPDIR_WORK="$(mktemp -d "${TMPDIR:-/tmp}/solstice-install.XXXXXX")"
-cleanup() { rm -rf "$TMPDIR_WORK"; }
-trap cleanup EXIT INT TERM
+cleanup() {
+	if [ -n "$TMPDIR_WORK" ] && [ -d "$TMPDIR_WORK" ]; then
+		rm -rf "$TMPDIR_WORK"
+	fi
+	TMPDIR_WORK=""
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 clear_luci_cache() {
 	if [ -z "$ROOT" ]; then
@@ -113,9 +120,17 @@ do_uninstall() {
 	if [ -z "$ROOT" ] && command -v uci >/dev/null 2>&1; then
 		cur="$(uci -q get luci.main.mediaurlbase || true)"
 		if [ "$cur" = "/luci-static/solstice" ]; then
-			uci set luci.main.mediaurlbase='/luci-static/bootstrap'
-			uci commit luci
-			log "Switched active LuCI theme back to Bootstrap."
+			fallback="$(uci -q get luci.themes.Bootstrap || true)"
+			if [ -z "$fallback" ]; then
+				fallback="$(uci -q show luci.themes | sed -n "/\.Solstice=/d; s/^luci\.themes\.[^=]*='\(.*\)'$/\1/p" | head -n 1 || true)"
+			fi
+			if [ -n "$fallback" ]; then
+				uci set "luci.main.mediaurlbase=${fallback}"
+				log "Switched active LuCI theme to ${fallback}."
+			else
+				uci -q delete luci.main.mediaurlbase || true
+			fi
+			uci commit luci || true
 		fi
 		uci -q delete luci.themes.Solstice || true
 		uci commit luci || true
@@ -204,9 +219,20 @@ if (!data || type(data) != 'object') {
 	exit(2);
 }
 
-let prefOrder = mgr == 'apk' ? ['apk', 'tar', 'ipk']
-	: mgr == 'opkg' ? ['ipk', 'tar', 'apk']
-	: ['tar', 'ipk', 'apk'];
+function isSafeName(n) {
+	return type(n) == 'string' && !!match(n, /^luci-theme-solstice[A-Za-z0-9._-]*\.(ipk|apk|tar\.gz)$/) && index(n, '..') < 0;
+}
+
+function isSafeUrl(u) {
+	if (type(u) != 'string' || !u) return false;
+	return index(u, ghBase + '/') == 0
+		|| index(u, 'https://objects.githubusercontent.com/') == 0
+		|| index(u, 'https://release-assets.githubusercontent.com/') == 0;
+}
+
+let prefOrder = mgr == 'apk' ? ['apk', 'tar']
+	: mgr == 'opkg' ? ['ipk', 'tar']
+	: ['tar'];
 
 let version = '';
 let tag = '';
@@ -221,10 +247,12 @@ if (kind == 'latest') {
 	tag = trim(data.tag || (version ? 'v' + version : ''));
 	let assets = data.assets || {};
 	for (let k in prefOrder) {
-		if (assets[k] && assets[k].name) {
+		if (assets[k] && isSafeName(assets[k].name)) {
+			let candUrl = assets[k].url || `${ghBase}/${repo}/releases/download/${tag}/${assets[k].name}`;
+			if (!isSafeUrl(candUrl)) continue;
 			assetKind = k;
 			assetName = assets[k].name;
-			assetUrl = assets[k].url || `${ghBase}/${repo}/releases/download/${tag}/${assetName}`;
+			assetUrl = candUrl;
 			sha256 = lc(trim(assets[k].sha256 || ''));
 			break;
 		}
@@ -234,17 +262,17 @@ if (kind == 'latest') {
 	version = replace(tag, /^v/, '');
 	let list = data.assets || [];
 	for (let a in list) {
-		if (a && a.name == 'SHA256SUMS' && a.browser_download_url) {
+		if (a && a.name == 'SHA256SUMS' && isSafeUrl(a.browser_download_url)) {
 			sumsUrl = a.browser_download_url;
 		}
 	}
 	for (let k in prefOrder) {
 		let suffix = k == 'tar' ? '.tar.gz' : '.' + k;
 		for (let a in list) {
-			if (a && a.name && index(a.name, 'luci-theme-solstice') == 0 && substr(a.name, -length(suffix)) == suffix) {
+			if (a && isSafeName(a.name) && substr(a.name, -length(suffix)) == suffix && isSafeUrl(a.browser_download_url)) {
 				assetKind = k;
 				assetName = a.name;
-				assetUrl = a.browser_download_url || '';
+				assetUrl = a.browser_download_url;
 				break;
 			}
 		}
@@ -277,7 +305,7 @@ UCODE_EOF
 if [ -z "$ASSET_SHA256" ] && [ -n "$SUMS_URL" ]; then
 	SUMS_FILE="${TMPDIR_WORK}/SHA256SUMS"
 	if fetch_to "$SUMS_URL" "$SUMS_FILE" 2>/dev/null; then
-		ASSET_SHA256="$(awk -v name="$ASSET_NAME" '$2 == name || $2 == ("*" name) { print tolower($1); exit }' "$SUMS_FILE")"
+		ASSET_SHA256="$(awk -v name="$ASSET_NAME" '{ sub(/\r$/, ""); if ($2 == name || $2 == ("*" name)) { print tolower($1); exit } }' "$SUMS_FILE")"
 	fi
 fi
 
@@ -286,8 +314,9 @@ log "Downloading ${ASSET_NAME} (${REL_TAG:-$REL_VERSION})..."
 fetch_to "$ASSET_URL" "$PKG_FILE" || die "Failed to download ${ASSET_URL}"
 
 if [ -n "$ASSET_SHA256" ]; then
-	ACTUAL_SHA256="$(sha256_file "$PKG_FILE" | tr 'A-F' 'a-f')"
-	if [ "$ACTUAL_SHA256" != "$ASSET_SHA256" ]; then
+	RAW_SHA256="$(sha256_file "$PKG_FILE")"
+	ACTUAL_SHA256="$(printf '%s' "$RAW_SHA256" | tr 'A-F' 'a-f')"
+	if [ -z "$ACTUAL_SHA256" ] || [ "$ACTUAL_SHA256" != "$ASSET_SHA256" ]; then
 		die "SHA256 mismatch for ${ASSET_NAME}! expected=${ASSET_SHA256} actual=${ACTUAL_SHA256}"
 	fi
 	log "SHA256 verified: ${ACTUAL_SHA256}"
@@ -300,7 +329,7 @@ case "$ASSET_KIND" in
 	apk)
 		apk add --allow-untrusted "$PKG_FILE"
 		;;
-	opkg)
+	ipk|opkg)
 		opkg install --force-reinstall "$PKG_FILE"
 		;;
 	tar)
@@ -309,10 +338,13 @@ case "$ASSET_KIND" in
 			CFG_BAK="${TMPDIR_WORK}/solstice.cfg.bak"
 			cp "${ROOT}/etc/config/solstice" "$CFG_BAK"
 		fi
-		tar -xzf "$PKG_FILE" -C "${ROOT:-/}"
+		tar_rc=0
+		tar -xzf "$PKG_FILE" -C "${ROOT:-/}" || tar_rc=$?
 		if [ -n "$CFG_BAK" ]; then
+			mkdir -p "${ROOT}/etc/config"
 			cp "$CFG_BAK" "${ROOT}/etc/config/solstice"
 		fi
+		[ "$tar_rc" -eq 0 ] || die "Failed to extract ${ASSET_NAME}"
 		if [ -n "$REL_VERSION" ]; then
 			mkdir -p "${ROOT}/usr/share/solstice"
 			printf '%s\n' "$REL_VERSION" > "${ROOT}/usr/share/solstice/version"

@@ -1067,23 +1067,32 @@
     const brandMark =
       '<svg class="sol-brand-svg" aria-hidden="true" viewBox="0 0 64 64">' +
       '<defs>' +
-      '<linearGradient id="sb_dbg" x1="10" y1="2" x2="54" y2="62" gradientUnits="userSpaceOnUse"><stop stop-color="#FAFCFF"/><stop offset=".55" stop-color="#E7F1FF"/><stop offset="1" stop-color="#CCE0FE"/></linearGradient>' +
-      '<linearGradient id="sb_dm" x1="14" y1="18" x2="40" y2="48" gradientUnits="userSpaceOnUse"><stop stop-color="#4B93FA"/><stop offset="1" stop-color="#1E4FD6"/></linearGradient>' +
-      '<linearGradient id="sb_dg" x1="26" y1="18" x2="50" y2="48" gradientUnits="userSpaceOnUse"><stop stop-color="#93C5FD" stop-opacity=".52"/><stop offset="1" stop-color="#3B82F6" stop-opacity=".22"/></linearGradient>' +
-      '<linearGradient id="sb_nbg" x1="8" y1="2" x2="56" y2="62" gradientUnits="userSpaceOnUse"><stop stop-color="#6CB2FF"/><stop offset=".5" stop-color="#3574F0"/><stop offset="1" stop-color="#1F4CC2"/></linearGradient>' +
-      '<linearGradient id="sb_nm" x1="14" y1="18" x2="40" y2="48" gradientUnits="userSpaceOnUse"><stop stop-color="#FFFFFF"/><stop offset="1" stop-color="#DBEAFE"/></linearGradient>' +
-      '<linearGradient id="sb_ng" x1="26" y1="18" x2="50" y2="48" gradientUnits="userSpaceOnUse"><stop stop-color="#BAE6FD" stop-opacity=".62"/><stop offset="1" stop-color="#FFFFFF" stop-opacity=".26"/></linearGradient>' +
+      '<linearGradient id="sb_dbg" x1="8" y1="2" x2="56" y2="62" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="55%" stop-color="#EDF3FC"/><stop offset="100%" stop-color="#DCE7F7"/></linearGradient>' +
+      '<radialGradient id="sb_dgl" cx="32" cy="24" r="26" gradientUnits="userSpaceOnUse"><stop stop-color="#A8E5DC" stop-opacity=".32"/><stop offset="1" stop-color="#A8E5DC" stop-opacity="0"/></radialGradient>' +
+      '<linearGradient id="sb_dsu" x1="22" y1="16" x2="42" y2="38" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#3B77E8"/><stop offset="100%" stop-color="#2460CC"/></linearGradient>' +
+      '<linearGradient id="sb_nbg" x1="8" y1="2" x2="56" y2="62" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#22334D"/><stop offset="52%" stop-color="#172336"/><stop offset="100%" stop-color="#101927"/></linearGradient>' +
+      '<radialGradient id="sb_ngl" cx="32" cy="24" r="26" gradientUnits="userSpaceOnUse"><stop stop-color="#3B82F6" stop-opacity=".28"/><stop offset="1" stop-color="#3B82F6" stop-opacity="0"/></radialGradient>' +
+      '<linearGradient id="sb_nsu" x1="22" y1="16" x2="42" y2="38" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#EEF4FF"/><stop offset="100%" stop-color="#90BAFF"/></linearGradient>' +
+      '<clipPath id="sb_w4c"><path d="M0 0 H64 V46.1 A43.8 43.8 0 0 0 0 46.1 Z"/></clipPath>' +
       '</defs>' +
       '<g class="sol-bm-day">' +
       '<rect width="64" height="64" fill="url(#sb_dbg)"/>' +
-      '<circle cx="26.5" cy="32" r="13.5" fill="url(#sb_dm)"/>' +
-      '<circle cx="37.5" cy="32" r="13.5" fill="url(#sb_dg)" stroke="#FFFFFF" stroke-opacity=".82" stroke-width="1.4"/>' +
-      '</g>' +
+      '<rect width="64" height="64" fill="url(#sb_dgl)"/>' +
+      '<circle cx="32" cy="30.5" r="12.8" fill="url(#sb_dsu)" clip-path="url(#sb_w4c)"/>' +
+      '<g fill="none" stroke-linecap="round">' +
+      '<path d="M13.1 42.6 A38.4 38.4 0 0 1 50.9 42.6" stroke="#2460CC" stroke-opacity=".92" stroke-width="3.2"/>' +
+      '<path d="M19.4 46.4 A32.2 32.2 0 0 1 44.6 46.4" stroke="#1E7A9E" stroke-opacity=".72" stroke-width="3.0"/>' +
+      '<path d="M25.1 50.9 A26.0 26.0 0 0 1 38.9 50.9" stroke="#0E9488" stroke-opacity=".55" stroke-width="2.8"/>' +
+      '</g></g>' +
       '<g class="sol-bm-night">' +
       '<rect width="64" height="64" fill="url(#sb_nbg)"/>' +
-      '<circle cx="26.5" cy="32" r="13.5" fill="url(#sb_nm)"/>' +
-      '<circle cx="37.5" cy="32" r="13.5" fill="url(#sb_ng)" stroke="#FFFFFF" stroke-opacity=".55" stroke-width="1.4"/>' +
-      '</g></svg>';
+      '<rect width="64" height="64" fill="url(#sb_ngl)"/>' +
+      '<circle cx="32" cy="30.5" r="12.8" fill="url(#sb_nsu)" clip-path="url(#sb_w4c)"/>' +
+      '<g fill="none" stroke-linecap="round">' +
+      '<path d="M13.1 42.6 A38.4 38.4 0 0 1 50.9 42.6" stroke="#90BAFF" stroke-opacity=".94" stroke-width="3.2"/>' +
+      '<path d="M19.4 46.4 A32.2 32.2 0 0 1 44.6 46.4" stroke="#78C9E8" stroke-opacity=".74" stroke-width="3.0"/>' +
+      '<path d="M25.1 50.9 A26.0 26.0 0 0 1 38.9 50.9" stroke="#6CDBBD" stroke-opacity=".58" stroke-width="2.8"/>' +
+      '</g></g></svg>';
     return (
       '<div class="aside-inner"><div class="identity"><span class="logo">' +
       brandMark +
@@ -1123,7 +1132,7 @@
     root.innerHTML =
       '<link rel="stylesheet" href="' +
       esc(asset) +
-      '/dashboard.css?v=50"><div class="shell"><aside>' +
+      '/dashboard.css?v=52"><div class="shell"><aside>' +
       sidebar() +
       '</aside><div class="scrim" data-act="close-nav"></div><main><div class="main-inner"><header><div class="group">' +
       act("nav", icon("menu", 20), "mobile", t("菜单", "Menu")) +
@@ -1139,6 +1148,18 @@
       "aria-expanded",
       String(!host.classList.contains("folded")),
     );
+    const panelEl = $("#panel");
+    if (panelEl) {
+      panelEl.addEventListener("cancel", (ev) => {
+        ev.preventDefault();
+        closePanel();
+      });
+    }
+    const desktopMq = window.matchMedia?.("(min-width: 1024px)");
+    const syncDesktopNav = () => {
+      if (desktopMq?.matches) host.classList.remove("nav-open");
+    };
+    desktopMq?.addEventListener?.("change", syncDesktopNav);
     appearance();
   }
   function setNative(value) {
@@ -1933,104 +1954,65 @@
     /^(?:00:11:32|90:09:D0|24:5E:BE|E8:43:B6|00:08:9B|6C:1F:F7|EC:1A:C3|00:90:A9|00:1A:62|00:14:FD|78:72:64:4)/;
   const SERVER_OUI_RE =
     /^(?:BC:24:11|00:50:56|00:0C:29|52:54:00|00:15:5D|00:16:3E)/;
+  const DEV_WATCH_RE =
+    /(?:^|[-_\s.])(watch|band|garmin|fitbit|amazfit|miband)\b|手表|手环/;
+  const DEV_GAME_RE =
+    /ps[345]|playstation|nintendo|xbox|steam-?deck|rog-?ally|legion-?go|(?:^|[-_\s.])ns[-_]|oculus|meta-?quest|vision-?pro|\bpico[34]\b|游戏机|任天堂|掌机/;
+  const DEV_SWITCH_WORD_RE = /\bswitch\b/;
+  const DEV_NON_GAME_SW_RE =
+    /poe|core|lan|net|cisco|tp-?link|mikrotik|unifi|ubnt|h3c|ruijie|huawei|aruba|netgear|d-?link|zyxel|sg\d|crs\d|usw|sw\d|tuya|aqara|mijia|miio|esp|sonoff|zigbee|light|wall|plug|relay|交换机/;
+  const DEV_NAS_RE =
+    /synology|diskstation|rackstation|flashstation|xpenology|\bdsm\b|(?:^|[-_\s.])(?:ds|rs|fs|dva)\d{3,4}[a-z+]*\b|qnap|\bqts\b|quts|(?:^|[-_\s.])(?:ts|tvs|tbs)-?\d{3,4}[a-z0-9-]*\b|fnos|fnnas|feiniu|trim-?nas|ugreen|ugos|ugnas|(?:^|[-_\s.])(?:dxp|dx|dh)\d{4}[a-z+]*\b|zspace|(?:^|[-_\s.])(?:z[24]pro|z[24]s|z423|q2c|t2s)\b|terramaster|\btnas\b|(?:^|[-_\s.])f[24568]-?\d{3}\b|asustor|(?:^|[-_\s.])as\d{4}[a-z]*\b|truenas|freenas|unraid|openmediavault|\bomv\b|rockstor|xigmanas|hexos|zimaos|zimacube|zimaboard|casaos|mycloud|wdmycloud|linkstation|terastation|readynas|drobo|thecus|hikstorage|hiknas|lenovonas|shiguangwu|(?:^|[-_\s.])nas\d*(?:$|[-_\s.])|(?:home|my|mini|diy|black|wd)nas\d*\b|群晖|黑群|威联通|极空间|绿联|飞牛|铁威马|爱速特|海康存储|联想个人云|拾光坞|私有云|家庭存储|个人云/;
+  const DEV_NET_SW_RE =
+    /(?:^|[-_\s.])(switch|sw-?\d+|usw|crs\d+|css\d+|sg\d{3,4}|tl-sg|gs\d{3,4}|poe-?sw)[a-z0-9-]*\b|交换机/;
+  const DEV_SMART_SW_EXCL_RE =
+    /tuya|aqara|mijia|miio|esp|sonoff|zigbee|wall|light/;
+  const DEV_ROUTER_RE =
+    /openwrt|immortalwrt|istoreos|ikuai|routeros|mikrotik|unifi|ubnt|\buap\b|u6-|u7-|merlin|asuswrt|padavan|opnsense|pfsense|vyos|\bros\b|mesh|deco|orbi|velop|eero|tplink|tp-?link|ruijie|reyee|h3c|gl-?inet|router|gateway|旁路由|路由|网关|(?:^|[-_\s.])ap[-_\d]/;
+  const DEV_SERVER_RE =
+    /(?:^|[-_\s.])(pve|proxmox|esxi|vmware|vcenter|hyperv|server|srv|node\d*|k8s|k3s|docker|portainer|homelab|homeassistant|hass|hassio|ubuntu-?ser|ubuntu-?srv|debian|centos|rocky|alma|alpine|nixos|freebsd|armbian|raspi|raspberrypi|orangepi|nanopi)(?:$|[-_\s.\d])|服务器|宿主机|虚拟机/;
+  const DEV_PRINTER_RE =
+    /printer|print|epson|canon|brother|hp-?laser|laserjet|deskjet|officejet|envy-?\d|pantum|xerox|ricoh|kyocera|lexmark|打印/;
+  const DEV_CAMERA_RE =
+    /(?:^|[-_\s.])(cam|camera|ipc|ipcam|nvr|dvr|cctv|doorbell|ring|nest-?cam|wyze|reolink|ezviz|imou|hikvision|dahua|uniview|tapo-?c|chuangmi|mijia-?cam)\b|camera|webcam|摄像|监控|门铃/;
+  const DEV_SPEAKER_RE =
+    /homepod|sonos|echo|alexa|speaker|soundbar|bose|harman|marshall|jbl|xiaoai|tmall-?genie|xiaodu|音箱|音响|小爱|天猫精灵|小度/;
+  const DEV_TV_RE =
+    /apple-?\s*tv|(?:^|[-_\s.])tv(?:$|[-_\s.\d])|smarttv|bravia|webos|tizen|hisense|tcl|shield|chromecast|firetv|roku|zidoo|kodi|mi-?box|xiaomi-?tv|xgimi|jmgo|dangbei|projector|电视|投影|盒子|机顶盒|芝杜|极米|坚果|当贝/;
+  const DEV_IOT_RE =
+    /esp[0-9]|espressif|tuya|mijia|miio|aqara|yeelight|yeelink|lumi|sonoff|shelly|zigbee|matter|homekit|\bhue\b|smart|plug|bulb|lamp|(?:^|[-_\s.])light|ceiling|switch|relay|sensor|thermostat|aircon|(?:^|[-_\s.])ac-|fridge|washer|dryer|dishwasher|cooker|kettle|purifier|humidifier|(?:^|[-_\s.])fan\b|curtain|(?:^|[-_\s.])lock\b|vacuum|roborock|dreame|ecovacs|narwal|haier|midea|gree|\baux\b|panasonic|\biot\b|家电|空调|冰箱|洗衣机|烘干|电饭煲|扫地|净水|加湿|净化|窗帘|门锁|灯|插座|开关/;
+  const DEV_TABLET_RE =
+    /ipad|matepad|galaxy-?tab|mipad|redmipad|xiaoxin-?pad|tablet|\bpad\b|kindle|boox|remarkable|平板/;
+  const DEV_LAPTOP_RE =
+    /macbook|matebook|magicbook|thinkpad|ideapad|thinkbook|surface|zenbook|vivobook|probook|elitebook|latitude|inspiron|\bxps\b|gram\d*|yoga|legion|rog-?zephyrus|alienware|razer-?blade|chromebook|laptop|notebook|ultrabook|笔记本/;
+  const DEV_DESKTOP_RE =
+    /imac|mac-?mini|mac-?studio|mac-?pro|desktop|workstation|\bpc\b|win\d|windows|ubuntu|fedora|arch|nuc\d*|beelink|minisforum|optiplex|thinkcentre|台式|电脑|工作站|工作台/;
+  const DEV_PHONE_RE =
+    /iphone|android|pixel|redmi|xiaomi|(?:^|[-_\s.])mi[-_\d]|poco|huawei|honor|oppo|vivo|iqoo|realme|oneplus|galaxy|sm-[gsafmn]|nothing-?phone|xperia|meizu|nubia|moto|phone|mobile|手机/;
   function deviceKind(c) {
     const name = String(c?.name || "").toLowerCase();
     const mac = String(c?.mac || "")
       .trim()
       .toUpperCase()
       .replace(/-/g, ":");
-    if (/(?:^|[-_\s.])(watch|band|garmin|fitbit|amazfit|miband)\b|手表|手环/.test(name))
-      return "watch";
-    if (
-      /ps[345]|playstation|nintendo|xbox|steam-?deck|rog-?ally|legion-?go|(?:^|[-_\s.])ns[-_]|oculus|meta-?quest|vision-?pro|\bpico[34]\b|游戏机|任天堂|掌机/.test(
-        name,
-      )
-    )
+    if (DEV_WATCH_RE.test(name)) return "watch";
+    if (DEV_GAME_RE.test(name)) return "game";
+    if (DEV_SWITCH_WORD_RE.test(name) && !DEV_NON_GAME_SW_RE.test(name))
       return "game";
-    if (
-      /\bswitch\b/.test(name) &&
-      !/poe|core|lan|net|cisco|tp-?link|mikrotik|unifi|ubnt|h3c|ruijie|huawei|aruba|netgear|d-?link|zyxel|sg\d|crs\d|usw|sw\d|tuya|aqara|mijia|miio|esp|sonoff|zigbee|light|wall|plug|relay|交换机/.test(
-        name,
-      )
-    )
-      return "game";
-    if (
-      NAS_OUI_RE.test(mac) ||
-      /synology|diskstation|rackstation|flashstation|xpenology|\bdsm\b|(?:^|[-_\s.])(?:ds|rs|fs|dva)\d{3,4}[a-z+]*\b|qnap|\bqts\b|quts|(?:^|[-_\s.])(?:ts|tvs|tbs)-?\d{3,4}[a-z0-9-]*\b|fnos|fnnas|feiniu|trim-?nas|ugreen|ugos|ugnas|(?:^|[-_\s.])(?:dxp|dx|dh)\d{4}[a-z+]*\b|zspace|(?:^|[-_\s.])(?:z[24]pro|z[24]s|z423|q2c|t2s)\b|terramaster|\btnas\b|(?:^|[-_\s.])f[24568]-?\d{3}\b|asustor|(?:^|[-_\s.])as\d{4}[a-z]*\b|truenas|freenas|unraid|openmediavault|\bomv\b|rockstor|xigmanas|hexos|zimaos|zimacube|zimaboard|casaos|mycloud|wdmycloud|linkstation|terastation|readynas|drobo|thecus|hikstorage|hiknas|lenovonas|shiguangwu|(?:^|[-_\s.])nas\d*(?:$|[-_\s.])|(?:home|my|mini|diy|black|wd)nas\d*\b|群晖|黑群|威联通|极空间|绿联|飞牛|铁威马|爱速特|海康存储|联想个人云|拾光坞|私有云|家庭存储|个人云/.test(
-        name,
-      )
-    )
-      return "nas";
-    if (
-      (/(?:^|[-_\s.])(switch|sw-?\d+|usw|crs\d+|css\d+|sg\d{3,4}|tl-sg|gs\d{3,4}|poe-?sw)[a-z0-9-]*\b|交换机/.test(
-        name,
-      ) &&
-        !/tuya|aqara|mijia|miio|esp|sonoff|zigbee|wall|light/.test(name))
-    )
+    if (NAS_OUI_RE.test(mac) || DEV_NAS_RE.test(name)) return "nas";
+    if (DEV_NET_SW_RE.test(name) && !DEV_SMART_SW_EXCL_RE.test(name))
       return "switch";
-    if (
-      /openwrt|immortalwrt|istoreos|ikuai|routeros|mikrotik|unifi|ubnt|\buap\b|u6-|u7-|merlin|asuswrt|padavan|opnsense|pfsense|vyos|\bros\b|mesh|deco|orbi|velop|eero|tplink|tp-?link|ruijie|reyee|h3c|gl-?inet|router|gateway|旁路由|路由|网关|(?:^|[-_\s.])ap[-_\d]/.test(
-        name,
-      )
-    )
-      return "router";
-    if (
-      /(?:^|[-_\s.])(pve|proxmox|esxi|vmware|vcenter|hyperv|server|srv|node\d*|k8s|k3s|docker|portainer|homelab|homeassistant|hass|hassio|ubuntu-?ser|ubuntu-?srv|debian|centos|rocky|alma|alpine|nixos|freebsd|armbian|raspi|raspberrypi|orangepi|nanopi)(?:$|[-_\s.\d])|服务器|宿主机|虚拟机/.test(
-        name,
-      ) ||
-      SERVER_OUI_RE.test(mac)
-    )
-      return "server";
-    if (
-      /printer|print|epson|canon|brother|hp-?laser|laserjet|deskjet|officejet|envy-?\d|pantum|xerox|ricoh|kyocera|lexmark|打印/.test(
-        name,
-      )
-    )
-      return "printer";
-    if (
-      /(?:^|[-_\s.])(cam|camera|ipc|ipcam|nvr|dvr|cctv|doorbell|ring|nest-?cam|wyze|reolink|ezviz|imou|hikvision|dahua|uniview|tapo-?c|chuangmi|mijia-?cam)\b|camera|webcam|摄像|监控|门铃/.test(
-        name,
-      )
-    )
-      return "camera";
-    if (
-      /homepod|sonos|echo|alexa|speaker|soundbar|bose|harman|marshall|jbl|xiaoai|tmall-?genie|xiaodu|音箱|音响|小爱|天猫精灵|小度/.test(
-        name,
-      )
-    )
-      return "speaker";
-    if (
-      /apple-?\s*tv|(?:^|[-_\s.])tv(?:$|[-_\s.\d])|smarttv|bravia|webos|tizen|hisense|tcl|shield|chromecast|firetv|roku|zidoo|kodi|mi-?box|xiaomi-?tv|xgimi|jmgo|dangbei|projector|电视|投影|盒子|机顶盒|芝杜|极米|坚果|当贝/.test(
-        name,
-      )
-    )
-      return "tv";
-    if (
-      /esp[0-9]|espressif|tuya|mijia|miio|aqara|yeelight|yeelink|lumi|sonoff|shelly|zigbee|matter|homekit|\bhue\b|smart|plug|bulb|lamp|(?:^|[-_\s.])light|ceiling|switch|relay|sensor|thermostat|aircon|(?:^|[-_\s.])ac-|fridge|washer|dryer|dishwasher|cooker|kettle|purifier|humidifier|(?:^|[-_\s.])fan\b|curtain|(?:^|[-_\s.])lock\b|vacuum|roborock|dreame|ecovacs|narwal|haier|midea|gree|\baux\b|panasonic|\biot\b|家电|空调|冰箱|洗衣机|烘干|电饭煲|扫地|净水|加湿|净化|窗帘|门锁|灯|插座|开关/.test(
-        name,
-      )
-    )
-      return "iot";
-    if (/ipad|matepad|galaxy-?tab|mipad|redmipad|xiaoxin-?pad|tablet|\bpad\b|kindle|boox|remarkable|平板/.test(name))
-      return "tablet";
-    if (
-      /macbook|matebook|magicbook|thinkpad|ideapad|thinkbook|surface|zenbook|vivobook|probook|elitebook|latitude|inspiron|\bxps\b|gram\d*|yoga|legion|rog-?zephyrus|alienware|razer-?blade|chromebook|laptop|notebook|ultrabook|笔记本/.test(
-        name,
-      )
-    )
-      return "laptop";
-    if (
-      /imac|mac-?mini|mac-?studio|mac-?pro|desktop|workstation|\bpc\b|win\d|windows|ubuntu|fedora|arch|nuc\d*|beelink|minisforum|optiplex|thinkcentre|台式|电脑|工作站|工作台/.test(
-        name,
-      )
-    )
-      return "desktop";
-    if (
-      /iphone|android|pixel|redmi|xiaomi|(?:^|[-_\s.])mi[-_\d]|poco|huawei|honor|oppo|vivo|iqoo|realme|oneplus|galaxy|sm-[gsafmn]|nothing-?phone|xperia|meizu|nubia|moto|phone|mobile|手机/.test(
-        name,
-      )
-    )
-      return "phone";
+    if (DEV_ROUTER_RE.test(name)) return "router";
+    if (DEV_SERVER_RE.test(name) || SERVER_OUI_RE.test(mac)) return "server";
+    if (DEV_PRINTER_RE.test(name)) return "printer";
+    if (DEV_CAMERA_RE.test(name)) return "camera";
+    if (DEV_SPEAKER_RE.test(name)) return "speaker";
+    if (DEV_TV_RE.test(name)) return "tv";
+    if (DEV_IOT_RE.test(name)) return "iot";
+    if (DEV_TABLET_RE.test(name)) return "tablet";
+    if (DEV_LAPTOP_RE.test(name)) return "laptop";
+    if (DEV_DESKTOP_RE.test(name)) return "desktop";
+    if (DEV_PHONE_RE.test(name)) return "phone";
     return "generic";
   }
   function hwDeviceSvg(kind) {
@@ -3742,6 +3724,7 @@
   let closeTimer = null;
   function closePanel(instant = false) {
     const panel = $("#panel");
+    staticEditMac = null;
     if (!panel || !panel.open) return;
     if (
       instant ||
@@ -5463,7 +5446,11 @@
     };
     scrim.addEventListener("click", closePopup);
     document.addEventListener("keydown", (ev) => {
-      if (ev.key === "Escape" && !popup.classList.contains("hidden")) {
+      if (
+        ev.key === "Escape" &&
+        !popup.classList.contains("hidden") &&
+        !document.querySelector(".oc-confirm-overlay, .oc-prompt-overlay")
+      ) {
         ev.preventDefault();
         closePopup();
       }

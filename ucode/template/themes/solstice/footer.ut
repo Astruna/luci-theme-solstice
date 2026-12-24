@@ -4,10 +4,14 @@
 -#}
 {%
 	import { cursor } from 'uci';
+	const route_path = join('/', ctx.path);
+	const is_oc_route = !blank_page && (route_path == 'admin/services/openclash/client' || route_path == 'admin/services/openclash');
 	let sol_oc_cockpit = '1';
-	try {
-		sol_oc_cockpit = cursor().get('solstice', 'main', 'openclash_cockpit') ?? '1';
-	} catch (e) {}
+	if (is_oc_route) {
+		try {
+			sol_oc_cockpit = cursor().get('solstice', 'main', 'openclash_cockpit') ?? '1';
+		} catch (e) {}
+	}
 -%}
 
 		{% if (!blank_page): %}
@@ -26,12 +30,12 @@
 			</span>
 			<ul class="breadcrumb pull-right" id="modemenu" style="display:none"></ul>
 		</footer>
-		{% if (join('/', ctx.path) == 'admin/status/overview'): %}
-		<script src="{{ media }}/data.js?v=50" defer></script>
+		{% if (route_path == 'admin/status/overview'): %}
+		<script src="{{ media }}/data.js?v=52" defer></script>
 		{% endif %}
-		<script src="{{ media }}/solstice.js?v=50" defer></script>
-		{% if ((join('/', ctx.path) == 'admin/services/openclash/client' || join('/', ctx.path) == 'admin/services/openclash') && sol_oc_cockpit == '1'): %}
-		<script src="{{ media }}/openclash.js?v=50" defer></script>
+		<script src="{{ media }}/solstice.js?v=52" defer></script>
+		{% if (is_oc_route && sol_oc_cockpit == '1'): %}
+		<script src="{{ media }}/openclash.js?v=52" defer></script>
 		{% endif %}
 		<script>L.require('menu-solstice')</script>
 		{% endif %}

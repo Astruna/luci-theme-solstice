@@ -444,27 +444,30 @@ const ROOT = path.resolve(__dirname, "..");
       document.getElementById("view").appendChild(dom);
       await v.handleSaveApply(null, "0");
 
-      // Test GitHub updater UI flow: Check -> Update Available -> Upgrade
+      // Test GitHub updater UI flow: Error -> Check -> Update Available -> Upgrade
       const btns = dom.querySelectorAll(".sol-upd-btn");
       const checkBtn = btns[0];
       const upgBtn = btns[1];
       const updCard = dom.querySelector(".sol-upd-card");
+
+      // Test error state first (before upgrade enters reloading state)
+      checkMode = "error";
       checkBtn.click();
-      await new Promise((r) => setTimeout(r, 30));
+      await new Promise((r) => setTimeout(r, 80));
+      const badgeAfterErr = dom.querySelector(".sol-upd-badge").textContent;
+
+      // Test update available
+      checkMode = "update";
+      checkBtn.click();
+      await new Promise((r) => setTimeout(r, 80));
       const badgeAfterCheck = dom.querySelector(".sol-upd-badge").textContent;
       const upgVisible = upgBtn.style.display !== "none";
       const notesVisible = dom.querySelector(".sol-upd-notes").style.display !== "none";
 
       // Click Upgrade
       upgBtn.click();
-      await new Promise((r) => setTimeout(r, 30));
+      await new Promise((r) => setTimeout(r, 80));
       const badgeAfterUpg = dom.querySelector(".sol-upd-badge").textContent;
-
-      // Test error state
-      checkMode = "error";
-      checkBtn.click();
-      await new Promise((r) => setTimeout(r, 30));
-      const badgeAfterErr = dom.querySelector(".sol-upd-badge").textContent;
 
       return {
         mainCreated: !!store.main,

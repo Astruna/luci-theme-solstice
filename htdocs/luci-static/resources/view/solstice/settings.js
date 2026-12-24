@@ -133,22 +133,13 @@ return view.extend({
 		this._optPoll.cfgvalue = (sid) => uci.get('solstice', sid, 'poll_interval') || '5';
 		this._optPoll.write = (sid, val) => uci.set('solstice', sid, 'poll_interval', val || '5');
 
-		// Section 2: Version & GitHub One-Click Update
-		const su = m.section(form.NamedSection, 'main', 'solstice', t('版本与更新', 'Version & Updates'));
-		su.anonymous = false;
-		su.addremove = false;
-
-		const uOpt = su.option(form.DummyValue, '_solstice_updater', t('GitHub 在线更新', 'GitHub Updates'));
-		uOpt.description = t(
-			'直接从 GitHub Releases 检查最新版本并校验 SHA256 后升级；当前主题设置会被自动保留。',
-			'Check GitHub Releases directly and upgrade with SHA256 verification. Your Solstice settings are preserved automatically.'
-		);
-		uOpt.renderWidget = () => {
+		// Section 2: Version & GitHub One-Click Update (mounted outside form.Map so Save/Reset never wipes upgrade state)
+		const renderUpdaterSection = () => {
 			const curVer = (verInfo && verInfo.current) ? verInfo.current : '0.1.0';
 			const pkgMgr = (verInfo && verInfo.pkg_mgr) ? verInfo.pkg_mgr : 'opkg';
 			const repoUrl = (verInfo && verInfo.repo_url) ? verInfo.repo_url : REPO_URL;
 
-			const state = { busy: false, check: null };
+			const state = { busy: false, reloading: false, check: null };
 
 			const badgeEl = E('span', { class: 'sol-upd-badge is-idle' }, [
 				t('未检查', 'Not checked')
@@ -214,7 +205,7 @@ return view.extend({
 			};
 
 			const runCheck = () => {
-				if (state.busy) return;
+				if (state.busy || state.reloading) return;
 				if (typeof fs === 'undefined' || !fs || typeof fs.exec !== 'function') {
 					setBadge('err', t('不可用', 'Unavailable'));
 					msgEl.textContent = t('当前环境不支持 LuCI fs.exec 调用。', 'LuCI fs.exec is unavailable in this environment.');
@@ -258,12 +249,12 @@ return view.extend({
 					setBadge('err', t('检查失败', 'Check Failed'));
 					msgEl.textContent = String(err && err.message ? err.message : err);
 				}).finally(() => {
-					setBusy(false);
+					if (!state.reloading) setBusy(false);
 				});
 			};
 
 			const runUpgrade = () => {
-				if (state.busy) return;
+				if (state.busy || state.reloading) return;
 				if (typeof fs === 'undefined' || !fs || typeof fs.exec !== 'function') return;
 				setBusy(true);
 				showLog('');
@@ -283,6 +274,7 @@ return view.extend({
 						if (data && data.log) showLog(data.log);
 						return;
 					}
+					state.reloading = true;
 					setBadge('ok', t('更新成功', 'Updated'));
 					msgEl.textContent = t(
 						'已从 v' + data.from + ' 更新至 v' + data.to + '，正在自动刷新页面…',
@@ -298,37 +290,52 @@ return view.extend({
 					setBadge('err', t('更新失败', 'Update Failed'));
 					msgEl.textContent = String(err && err.message ? err.message : err);
 				}).finally(() => {
-					setBusy(false);
+					if (!state.reloading) setBusy(false);
 				});
 			};
 
-			return E('div', { class: 'sol-upd-card' }, [
-				E('div', { class: 'sol-upd-head' }, [
-					E('div', { class: 'sol-upd-meta' }, [
-						E('span', { class: 'sol-upd-ver' }, ['v' + curVer]),
-						E('span', { class: 'sol-upd-mgr' }, [pkgMgr]),
-						badgeEl,
-						E('a', {
-							class: 'sol-upd-link',
-							href: repoUrl,
-							target: '_blank',
-							rel: 'noopener noreferrer'
-						}, ['GitHub ↗'])
-					]),
-					E('div', { class: 'sol-upd-actions' }, [checkBtn, upgradeBtn])
-				]),
-				msgEl,
-				notesWrap,
-				logEl
+			return E('fieldset', { class: 'cbi-section' }, [
+				E('legend', {}, [t('版本与更新', 'Version & Updates')]),
+				E('div', { class: 'cbi-value' }, [
+					E('label', { class: 'cbi-value-title' }, [t('GitHub 在线更新', 'GitHub Updates')]),
+					E('div', { class: 'cbi-value-field' }, [
+						E('div', { class: 'sol-upd-card' }, [
+							E('div', { class: 'sol-upd-head' }, [
+								E('div', { class: 'sol-upd-meta' }, [
+									E('span', { class: 'sol-upd-ver' }, ['v' + curVer]),
+									E('span', { class: 'sol-upd-mgr' }, [pkgMgr]),
+									badgeEl,
+									E('a', {
+										class: 'sol-upd-link',
+										href: repoUrl,
+										target: '_blank',
+										rel: 'noopener noreferrer'
+									}, ['GitHub ↗'])
+								]),
+								E('div', { class: 'sol-upd-actions' }, [checkBtn, upgradeBtn])
+							]),
+							msgEl,
+							notesWrap,
+							logEl
+						]),
+						E('div', { class: 'cbi-value-description' }, [
+							t(
+								'直接从 GitHub Releases 检查最新版本并校验 SHA256 后升级；当前主题设置会被自动保留。',
+								'Check GitHub Releases directly and upgrade with SHA256 verification. Your Solstice settings are preserved automatically.'
+							)
+						])
+					])
+				])
 			]);
 		};
 
 		this._map = m;
+		const updaterEl = renderUpdaterSection();
 		return m.render().catch(() => {
 			if (uci.state?.values) uci.state.values.solstice = uci.state.values.solstice || {};
 			if (!uci.get('solstice', 'main')) uci.add('solstice', 'solstice', 'main');
 			return m.renderContents();
-		});
+		}).then((mapEl) => E('div', { class: 'sol-settings-wrap' }, [mapEl, updaterEl]));
 	},
 
 	handleReset() {
@@ -361,7 +368,7 @@ return view.extend({
 				}
 				sessionStorage.removeItem('solstice:oc_native');
 			} catch {}
-			ui.changes.apply(mode == '0');
+			return ui.changes.apply(mode == '0');
 		});
 	}
 });

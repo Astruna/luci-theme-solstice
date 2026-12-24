@@ -606,10 +606,10 @@ html[data-sol-folded="true"] .sol-boot-foot b {
   border-radius: 12px;
   overflow: hidden;
   background: transparent;
-  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.14), inset 0 0 0 1px rgba(96, 165, 250, 0.45);
+  box-shadow: 0 4px 12px rgba(24, 52, 102, 0.12), inset 0 0 0 1px rgba(36, 96, 204, 0.22);
 }
 html[data-darkmode="true"] .sol-boot-logo {
-  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.34), inset 0 0 0 1px rgba(255, 255, 255, 0.24);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4), inset 0 0 0 1px rgba(200, 222, 240, 0.22);
 }
 .sol-brand-svg {
   width: 100%;
@@ -4978,11 +4978,6 @@ html:not([data-sol-oc-style="0"]) body .oc .select-popup:not(.select-popup-tab) 
     border-radius: 999px;
     background: var(--sol-line-strong);
   }
-  @media (prefers-reduced-motion: no-preference) {
-    html:not([data-sol-oc-style="0"]) body .oc .select-popup:not(.select-popup-tab):not(.hidden) {
-      animation: sol-oc-sheet-in 0.26s cubic-bezier(0.22, 1, 0.36, 1) both !important;
-    }
-  }
   html:not([data-sol-oc-style="0"]) body .oc .select-popup:not(.select-popup-tab) .select-popup-header {
     padding: 8px 14px 12px 16px !important;
   }
@@ -5016,6 +5011,12 @@ html:not([data-sol-oc-style="0"]) body .oc .select-popup:not(.select-popup-tab) 
   }
   html:not([data-sol-oc-style="0"]) body .oc .select-popup:not(.select-popup-tab) .select-popup-tip {
     text-align: left !important;
+  }
+}
+
+@media (max-width: 640px) and (prefers-reduced-motion: no-preference) {
+  html:not([data-sol-oc-style="0"]) body .oc .select-popup:not(.select-popup-tab):not(.hidden) {
+    animation: sol-oc-sheet-in 0.26s cubic-bezier(0.22, 1, 0.36, 1) both !important;
   }
 }
 
@@ -5585,16 +5586,21 @@ body:has(.sol-login-stage) > footer {
   display: none !important;
 }
 .sol-login-stage {
-  --sol-arc-1: rgba(37, 99, 235, 0.22);
-  --sol-arc-2: rgba(14, 165, 233, 0.24);
-  --sol-arc-3: rgba(37, 99, 235, 0.11);
-  --sol-orb-1: rgba(147, 197, 253, 0.56);
-  --sol-orb-2: rgba(165, 224, 252, 0.52);
-  --sol-star: rgba(37, 99, 235, 0.42);
+  --sol-zenith-1: rgba(158, 197, 254, 0.52);
+  --sol-zenith-2: rgba(228, 235, 245, 0);
+  --sol-wave-1a: rgba(197, 221, 252, 0.62);
+  --sol-wave-1b: rgba(197, 236, 230, 0.55);
+  --sol-wave-2a: rgba(216, 232, 252, 0.72);
+  --sol-wave-2b: rgba(212, 240, 236, 0.68);
+  --sol-wave-3a: rgba(237, 244, 252, 0.85);
+  --sol-wave-3b: rgba(226, 237, 249, 0.90);
+  --sol-rim-1: rgba(255, 255, 255, 0.82);
+  --sol-rim-2: rgba(255, 255, 255, 0.86);
+  --sol-rim-3: rgba(255, 255, 255, 0.92);
   --sol-login-bg:
-    radial-gradient(ellipse 68% 54% at 18% 12%, rgba(186, 214, 254, 0.56), transparent 64%),
-    radial-gradient(ellipse 60% 48% at 86% 84%, rgba(186, 230, 253, 0.48), transparent 62%),
-    linear-gradient(180deg, #f3f7fd 0%, #e7effa 100%);
+    radial-gradient(ellipse 56% 42% at 6% 0%, rgba(168, 202, 252, 0.52), transparent 64%),
+    radial-gradient(ellipse 46% 36% at 96% 8%, rgba(168, 229, 220, 0.42), transparent 58%),
+    #e4ebf5;
   --sol-login-card: rgba(255, 255, 255, 0.86);
   --sol-login-border: rgba(36, 96, 204, 0.14);
   --sol-login-shadow:
@@ -5622,18 +5628,23 @@ body:has(.sol-login-stage) > footer {
   font-variant-numeric: tabular-nums;
 }
 html[data-darkmode="true"] .sol-login-stage {
-  --sol-arc-1: rgba(96, 165, 250, 0.24);
-  --sol-arc-2: rgba(125, 211, 252, 0.22);
-  --sol-arc-3: rgba(148, 163, 184, 0.13);
-  --sol-orb-1: rgba(37, 99, 235, 0.36);
-  --sol-orb-2: rgba(56, 189, 248, 0.24);
-  --sol-star: rgba(186, 230, 253, 0.55);
+  --sol-zenith-1: rgba(37, 99, 235, 0.34);
+  --sol-zenith-2: rgba(16, 25, 39, 0);
+  --sol-wave-1a: rgba(30, 58, 110, 0.52);
+  --sol-wave-1b: rgba(16, 40, 56, 0.38);
+  --sol-wave-2a: rgba(23, 49, 87, 0.65);
+  --sol-wave-2b: rgba(13, 32, 47, 0.55);
+  --sol-wave-3a: rgba(18, 35, 59, 0.82);
+  --sol-wave-3b: rgba(12, 21, 36, 0.90);
+  --sol-rim-1: rgba(144, 186, 255, 0.28);
+  --sol-rim-2: rgba(108, 219, 189, 0.24);
+  --sol-rim-3: rgba(144, 186, 255, 0.18);
   --sol-login-bg:
-    radial-gradient(ellipse 64% 52% at 18% 12%, rgba(37, 99, 235, 0.24), transparent 64%),
-    radial-gradient(ellipse 56% 48% at 86% 86%, rgba(14, 165, 233, 0.16), transparent 62%),
-    linear-gradient(180deg, #0b1324 0%, #070d1a 100%);
-  --sol-login-card: rgba(20, 30, 46, 0.82);
-  --sol-login-border: rgba(126, 176, 255, 0.18);
+    radial-gradient(ellipse 58% 48% at 14% 6%, rgba(37, 99, 235, 0.20), transparent 64%),
+    radial-gradient(ellipse 48% 42% at 88% 88%, rgba(108, 219, 189, 0.12), transparent 60%),
+    #101927;
+  --sol-login-card: rgba(25, 36, 51, 0.84);
+  --sol-login-border: rgba(200, 222, 240, 0.16);
   --sol-login-shadow:
     0 1px 0 rgba(255, 255, 255, 0.075) inset,
     0 28px 70px -16px rgba(0, 0, 0, 0.68),
@@ -5651,8 +5662,6 @@ html[data-darkmode="true"] .sol-login-stage {
   inset: 0;
   pointer-events: none;
   z-index: 0;
-  -webkit-mask-image: radial-gradient(ellipse 78% 78% at 50% 50%, #000 45%, transparent 100%);
-  mask-image: radial-gradient(ellipse 78% 78% at 50% 50%, #000 45%, transparent 100%);
 }
 .sol-login-arcs svg {
   width: 100%;
@@ -5732,13 +5741,13 @@ html[data-darkmode="true"] .sol-login-card {
   overflow: hidden;
   background: transparent;
   box-shadow:
-    0 0 0 1px rgba(96, 165, 250, 0.42),
-    0 10px 22px -8px rgba(37, 99, 235, 0.28);
+    0 0 0 1px rgba(36, 96, 204, 0.22),
+    0 10px 22px -8px rgba(24, 52, 102, 0.2);
 }
 html[data-darkmode="true"] .sol-login-emblem {
   box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.24),
-    0 10px 24px -6px rgba(37, 99, 235, 0.48);
+    0 0 0 1px rgba(200, 222, 240, 0.22),
+    0 10px 24px -6px rgba(0, 0, 0, 0.52);
 }
 .sol-login-id {
   min-width: 0;

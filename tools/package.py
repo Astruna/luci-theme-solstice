@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Build standalone file overlay tarball (and optional GitHub release metadata) for luci-theme-solstice."""
+"""Build standalone overlay tarball, opkg .ipk package, and GitHub release metadata for luci-theme-solstice."""
 import argparse
 import hashlib
+import io
 import json
 import re
 import tarfile
@@ -9,23 +10,30 @@ from pathlib import Path
 
 base = Path(__file__).resolve().parents[1]
 makefile = (base / 'Makefile').read_text(encoding='utf-8')
-m = re.search(r'^PKG_VERSION:=([^\s]+)', makefile, re.MULTILINE)
-version = m.group(1) if m else '0.1.0'
+m_ver = re.search(r'^PKG_VERSION:=([^\s]+)', makefile, re.MULTILINE)
+m_rel = re.search(r'^PKG_RELEASE:=([^\s]+)', makefile, re.MULTILINE)
+default_version = m_ver.group(1) if m_ver else '0.1.0'
+pkg_release = m_rel.group(1) if m_rel else '1'
 
-# Keep root/usr/share/solstice/version in sync with Makefile PKG_VERSION
+parser = argparse.ArgumentParser(description='Package luci-theme-solstice overlay tarball and .ipk.')
+parser.add_argument('--version', default=default_version, help='Override package version (defaults to Makefile PKG_VERSION)')
+parser.add_argument('--ipk', action='store_true', help='Also build OpenWrt opkg-compatible .ipk package')
+parser.add_argument('--release-meta', action='store_true', help='Also generate dist/SHA256SUMS and dist/latest.json')
+parser.add_argument('--notes', default='', help='Release notes string for latest.json')
+args = parser.parse_args()
+
+version = args.version.lstrip('v')
+
+# Keep root/usr/share/solstice/version in sync with target version
 ver_file = base / 'root/usr/share/solstice/version'
 ver_file.parent.mkdir(parents=True, exist_ok=True)
 if not ver_file.exists() or ver_file.read_text(encoding='utf-8').strip() != version:
     ver_file.write_text(version + '\n', encoding='utf-8')
 
-parser = argparse.ArgumentParser(description='Package luci-theme-solstice overlay tarball.')
-parser.add_argument('--release-meta', action='store_true', help='Also generate dist/SHA256SUMS and dist/latest.json')
-parser.add_argument('--notes', default='', help='Release notes string for latest.json')
-args = parser.parse_args()
-
 dist = base / 'dist'
 dist.mkdir(exist_ok=True)
-target = dist / f'luci-theme-solstice-{version}.tar.gz'
+target_tar = dist / f'luci-theme-solstice-{version}.tar.gz'
+target_ipk = dist / f'luci-theme-solstice_{version}-{pkg_release}_all.ipk'
 
 mappings = [
     ('htdocs', 'www'),
@@ -38,7 +46,10 @@ EXEC_PREFIXES = (
     'usr/libexec/solstice/',
 )
 
-with tarfile.open(target, 'w:gz', format=tarfile.USTAR_FORMAT) as out:
+
+def write_overlay_tar(tar_obj: tarfile.TarFile, dot_prefix: bool = False) -> int:
+    seen_dirs = set()
+    installed_bytes = 0
     for src, dst in mappings:
         root = base / src
         if not root.exists():
@@ -47,17 +58,98 @@ with tarfile.open(target, 'w:gz', format=tarfile.USTAR_FORMAT) as out:
             if not path.is_file() or path.name.startswith('.'):
                 continue
             assert not path.is_symlink()
-            rel = str(Path(dst) / path.relative_to(root)) if dst else str(path.relative_to(root))
-            info = tarfile.TarInfo(rel)
+            rel_path = Path(dst) / path.relative_to(root) if dst else path.relative_to(root)
+            for parent in reversed(rel_path.parents):
+                p_str = str(parent)
+                if p_str in ('', '.') or p_str in seen_dirs:
+                    continue
+                seen_dirs.add(p_str)
+                d_name = f'./{p_str}' if dot_prefix else p_str
+                dinfo = tarfile.TarInfo(d_name)
+                dinfo.type = tarfile.DIRTYPE
+                dinfo.mode = 0o755
+                dinfo.uid = 0
+                dinfo.gid = 0
+                dinfo.uname = 'root'
+                dinfo.gname = 'root'
+                tar_obj.addfile(dinfo)
+            rel = str(rel_path)
+            name = f'./{rel}' if dot_prefix else rel
+            info = tarfile.TarInfo(name)
             is_exec = any(rel.startswith(p) for p in EXEC_PREFIXES)
             info.mode = 0o755 if is_exec else 0o644
+            info.uid = 0
+            info.gid = 0
+            info.uname = 'root'
+            info.gname = 'root'
             st = path.stat()
             info.size = st.st_size
             info.mtime = int(st.st_mtime)
+            installed_bytes += st.st_size
             with path.open('rb') as data:
-                out.addfile(info, data)
+                tar_obj.addfile(info, data)
+    return installed_bytes
 
-print(target)
+
+def add_bytes(tar_obj: tarfile.TarFile, name: str, payload: bytes, mode: int = 0o644) -> None:
+    info = tarfile.TarInfo(name)
+    info.mode = mode
+    info.uid = 0
+    info.gid = 0
+    info.uname = 'root'
+    info.gname = 'root'
+    info.size = len(payload)
+    tar_obj.addfile(info, io.BytesIO(payload))
+
+
+def extract_make_block(text: str, block_name: str) -> str:
+    pat = rf'^define\s+{re.escape(block_name)}\s*\n(.*?)^endef\b'
+    m = re.search(pat, text, re.MULTILINE | re.DOTALL)
+    if not m:
+        return ''
+    return m.group(1).replace('$$', '$')
+
+
+with tarfile.open(target_tar, 'w:gz', format=tarfile.USTAR_FORMAT) as out:
+    installed_size = write_overlay_tar(out, dot_prefix=False)
+print(target_tar)
+
+if args.ipk:
+    data_buf = io.BytesIO()
+    with tarfile.open(fileobj=data_buf, mode='w:gz', format=tarfile.GNU_FORMAT) as data_tar:
+        installed_size = write_overlay_tar(data_tar, dot_prefix=True)
+    data_bytes = data_buf.getvalue()
+
+    control_txt = (
+        f"Package: luci-theme-solstice\n"
+        f"Version: {version}-{pkg_release}\n"
+        f"Depends: libc, luci-base, luci-mod-status\n"
+        f"Section: luci\n"
+        f"Architecture: all\n"
+        f"Installed-Size: {installed_size}\n"
+        f"License: Apache-2.0\n"
+        f"Description: Solstice - responsive LuCI dashboard and theme\n"
+    ).encode('utf-8')
+    conffiles_txt = extract_make_block(makefile, 'Package/luci-theme-solstice/conffiles').encode('utf-8')
+    postinst_txt = extract_make_block(makefile, 'Package/luci-theme-solstice/postinst').encode('utf-8')
+    postrm_txt = extract_make_block(makefile, 'Package/luci-theme-solstice/postrm').encode('utf-8')
+
+    ctrl_buf = io.BytesIO()
+    with tarfile.open(fileobj=ctrl_buf, mode='w:gz', format=tarfile.GNU_FORMAT) as ctrl_tar:
+        add_bytes(ctrl_tar, './control', control_txt, 0o644)
+        if conffiles_txt.strip():
+            add_bytes(ctrl_tar, './conffiles', conffiles_txt, 0o644)
+        if postinst_txt.strip():
+            add_bytes(ctrl_tar, './postinst', postinst_txt, 0o755)
+        if postrm_txt.strip():
+            add_bytes(ctrl_tar, './postrm', postrm_txt, 0o755)
+    ctrl_bytes = ctrl_buf.getvalue()
+
+    with tarfile.open(target_ipk, 'w:gz', format=tarfile.GNU_FORMAT) as ipk_tar:
+        add_bytes(ipk_tar, './debian-binary', b'2.0\n', 0o644)
+        add_bytes(ipk_tar, './data.tar.gz', data_bytes, 0o644)
+        add_bytes(ipk_tar, './control.tar.gz', ctrl_bytes, 0o644)
+    print(target_ipk)
 
 if args.release_meta:
     def sha256_of(p: Path) -> str:
@@ -69,8 +161,12 @@ if args.release_meta:
 
     assets = {}
     sums = []
-    for ext, key in (('.ipk', 'ipk'), ('.apk', 'apk'), ('.tar.gz', 'tar')):
-        matches = sorted(dist.glob(f'luci-theme-solstice*{version}*{ext}'))
+    candidates = [
+        ('ipk', [target_ipk] if target_ipk.exists() else (sorted(dist.glob(f'luci-theme-solstice_{version}-*_all.ipk')) or sorted(dist.glob(f'luci-theme-solstice_{version}_*.ipk')))),
+        ('apk', sorted(dist.glob(f'luci-theme-solstice-{version}-r*.apk')) or sorted(dist.glob(f'luci-theme-solstice-{version}.apk'))),
+        ('tar', [target_tar] if target_tar.exists() else []),
+    ]
+    for key, matches in candidates:
         if matches:
             p = matches[0]
             digest = sha256_of(p)

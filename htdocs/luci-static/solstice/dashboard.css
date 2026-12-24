@@ -293,8 +293,8 @@ main {
 }
 .logo {
   background: transparent;
-  color: #2563eb;
-  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.14), inset 0 0 0 1px rgba(96, 165, 250, 0.45);
+  color: #2460cc;
+  box-shadow: 0 4px 12px rgba(24, 52, 102, 0.12), inset 0 0 0 1px rgba(36, 96, 204, 0.22);
   width: 39px;
   height: 39px;
   border-radius: 13px;
@@ -1040,14 +1040,6 @@ dialog .control {
     border-radius: 999px;
     background: var(--line-strong);
   }
-  @media (prefers-reduced-motion: no-preference) {
-    #panel[open]:not([data-size="nav"]):not(.closing) {
-      animation: sol-sheet-in 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
-    }
-    #panel:not([data-size="nav"]).closing {
-      animation: sol-sheet-out 0.2s ease-in forwards;
-    }
-  }
   #panel:not([data-size="nav"]) .dlg-head {
     top: 0;
     padding: 8px 16px 12px 18px;
@@ -1105,6 +1097,14 @@ dialog .control {
   }
   dialog .seg::-webkit-scrollbar {
     display: none;
+  }
+}
+@media (max-width: 640px) and (prefers-reduced-motion: no-preference) {
+  #panel[open]:not([data-size="nav"]):not(.closing) {
+    animation: sol-sheet-in 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  #panel:not([data-size="nav"]).closing {
+    animation: sol-sheet-out 0.2s ease-in forwards;
   }
 }
 .mobile {
@@ -2144,7 +2144,7 @@ aside .account {
   border-color: #94a5bb85;
 }
 :host(.dark) .logo {
-  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.34), inset 0 0 0 1px rgba(255, 255, 255, 0.24);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4), inset 0 0 0 1px rgba(200, 222, 240, 0.22);
 }
 :host(.dark) .logo .sol-bm-day {
   display: none;

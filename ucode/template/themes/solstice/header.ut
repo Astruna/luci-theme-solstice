@@ -25,8 +25,8 @@
 	const is_admin = !blank_page && ctx.authsession && ctx.path && ctx.path[0] == 'admin';
 	const route_path = join('/', ctx.path);
 	const is_overview = route_path == 'admin/status/overview';
-	const is_openclash = (route_path == 'admin/services/openclash/client' || route_path == 'admin/services/openclash') && sol_oc_cockpit == '1';
-	const is_traffic = route_path == 'admin/status/solstice_traffic';
+	const is_openclash = is_admin && (route_path == 'admin/services/openclash/client' || route_path == 'admin/services/openclash') && sol_oc_cockpit == '1';
+	const is_traffic = is_admin && route_path == 'admin/status/solstice_traffic';
 
 	http.prepare_content('text/html; charset=UTF-8');
 -%}
@@ -65,20 +65,20 @@
 		<title>{{ striptags(`${boardinfo.hostname ?? '?'}${(dispatched && dispatched.title) ? ` | ${_(dispatched.title)}` : ''}`) }}</title>
 		<meta name="viewport" content="width=device-width, initial-scale=1">
 		<meta name="darkreader-lock">
-		<script src="{{ media }}/appearance.js?v=50"></script>
+		<script src="{{ media }}/appearance.js?v=52"></script>
 		{% if (is_admin): %}
-		<link rel="preload" as="style" href="{{ media }}/dashboard.css?v=50">
+		<link rel="preload" as="style" href="{{ media }}/dashboard.css?v=52">
 		{% endif %}
 		{% if (is_openclash): %}
-		<link rel="preload" as="style" href="{{ media }}/openclash.css?v=50">
+		<link rel="preload" as="style" href="{{ media }}/openclash.css?v=52">
 		{% endif %}
 		{% if (is_traffic): %}
-		<link rel="preload" as="style" href="/luci-static/solstice-traffic/traffic.css?v=8">
+		<link rel="preload" as="style" href="/luci-static/solstice-traffic/traffic.css?v=9">
 		{% endif %}
-		<link rel="stylesheet" href="{{ media }}/cascade.css?v=50">
-		<link rel="stylesheet" media="only screen and (max-width: 854px)" href="{{ media }}/mobile.css?v=50" />
-		<link rel="icon" href="{{ media }}/logo_48.png?v=50" sizes="48x48">
-		<link rel="icon" href="{{ media }}/logo.svg?v=50" sizes="any">
+		<link rel="stylesheet" href="{{ media }}/cascade.css?v=52">
+		<link rel="stylesheet" media="only screen and (max-width: 854px)" href="{{ media }}/mobile.css?v=52" />
+		<link rel="icon" href="{{ media }}/logo_48.png?v=52" sizes="48x48">
+		<link rel="icon" href="{{ media }}/logo.svg?v=52" sizes="any">
 		{% if (node && node.css): %}
 		<link rel="stylesheet" href="{{ resource }}/{{ node.css }}">
 		{% endif %}
@@ -93,7 +93,7 @@
 		<div id="sol-wait" data-overview="{{ is_overview ? '1' : '0' }}" hidden>
 			<div class="sol-rail" aria-hidden="true">
 				<div class="sol-boot-id">
-					<span class="sol-boot-logo"><svg class="sol-brand-svg" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="bt_dbg" x1="10" y1="2" x2="54" y2="62" gradientUnits="userSpaceOnUse"><stop stop-color="#FAFCFF"/><stop offset=".55" stop-color="#E7F1FF"/><stop offset="1" stop-color="#CCE0FE"/></linearGradient><linearGradient id="bt_dm" x1="14" y1="18" x2="40" y2="48" gradientUnits="userSpaceOnUse"><stop stop-color="#4B93FA"/><stop offset="1" stop-color="#1E4FD6"/></linearGradient><linearGradient id="bt_dg" x1="26" y1="18" x2="50" y2="48" gradientUnits="userSpaceOnUse"><stop stop-color="#93C5FD" stop-opacity=".52"/><stop offset="1" stop-color="#3B82F6" stop-opacity=".22"/></linearGradient><linearGradient id="bt_nbg" x1="8" y1="2" x2="56" y2="62" gradientUnits="userSpaceOnUse"><stop stop-color="#6CB2FF"/><stop offset=".5" stop-color="#3574F0"/><stop offset="1" stop-color="#1F4CC2"/></linearGradient><linearGradient id="bt_nm" x1="14" y1="18" x2="40" y2="48" gradientUnits="userSpaceOnUse"><stop stop-color="#FFFFFF"/><stop offset="1" stop-color="#DBEAFE"/></linearGradient><linearGradient id="bt_ng" x1="26" y1="18" x2="50" y2="48" gradientUnits="userSpaceOnUse"><stop stop-color="#BAE6FD" stop-opacity=".62"/><stop offset="1" stop-color="#FFFFFF" stop-opacity=".26"/></linearGradient></defs><g class="sol-bm-day"><rect width="64" height="64" fill="url(#bt_dbg)"/><circle cx="26.5" cy="32" r="13.5" fill="url(#bt_dm)"/><circle cx="37.5" cy="32" r="13.5" fill="url(#bt_dg)" stroke="#FFFFFF" stroke-opacity=".82" stroke-width="1.4"/></g><g class="sol-bm-night"><rect width="64" height="64" fill="url(#bt_nbg)"/><circle cx="26.5" cy="32" r="13.5" fill="url(#bt_nm)"/><circle cx="37.5" cy="32" r="13.5" fill="url(#bt_ng)" stroke="#FFFFFF" stroke-opacity=".55" stroke-width="1.4"/></g></svg></span>
+					<span class="sol-boot-logo"><svg class="sol-brand-svg" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="bt_dbg" x1="8" y1="2" x2="56" y2="62" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="55%" stop-color="#EDF3FC"/><stop offset="100%" stop-color="#DCE7F7"/></linearGradient><radialGradient id="bt_dgl" cx="32" cy="24" r="26" gradientUnits="userSpaceOnUse"><stop stop-color="#A8E5DC" stop-opacity=".32"/><stop offset="1" stop-color="#A8E5DC" stop-opacity="0"/></radialGradient><linearGradient id="bt_dsu" x1="22" y1="16" x2="42" y2="38" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#3B77E8"/><stop offset="100%" stop-color="#2460CC"/></linearGradient><linearGradient id="bt_nbg" x1="8" y1="2" x2="56" y2="62" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#22334D"/><stop offset="52%" stop-color="#172336"/><stop offset="100%" stop-color="#101927"/></linearGradient><radialGradient id="bt_ngl" cx="32" cy="24" r="26" gradientUnits="userSpaceOnUse"><stop stop-color="#3B82F6" stop-opacity=".28"/><stop offset="1" stop-color="#3B82F6" stop-opacity="0"/></radialGradient><linearGradient id="bt_nsu" x1="22" y1="16" x2="42" y2="38" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#EEF4FF"/><stop offset="100%" stop-color="#90BAFF"/></linearGradient><clipPath id="bt_w4c"><path d="M0 0 H64 V46.1 A43.8 43.8 0 0 0 0 46.1 Z"/></clipPath></defs><g class="sol-bm-day"><rect width="64" height="64" fill="url(#bt_dbg)"/><rect width="64" height="64" fill="url(#bt_dgl)"/><circle cx="32" cy="30.5" r="12.8" fill="url(#bt_dsu)" clip-path="url(#bt_w4c)"/><g fill="none" stroke-linecap="round"><path d="M13.1 42.6 A38.4 38.4 0 0 1 50.9 42.6" stroke="#2460CC" stroke-opacity=".92" stroke-width="3.2"/><path d="M19.4 46.4 A32.2 32.2 0 0 1 44.6 46.4" stroke="#1E7A9E" stroke-opacity=".72" stroke-width="3.0"/><path d="M25.1 50.9 A26.0 26.0 0 0 1 38.9 50.9" stroke="#0E9488" stroke-opacity=".55" stroke-width="2.8"/></g></g><g class="sol-bm-night"><rect width="64" height="64" fill="url(#bt_nbg)"/><rect width="64" height="64" fill="url(#bt_ngl)"/><circle cx="32" cy="30.5" r="12.8" fill="url(#bt_nsu)" clip-path="url(#bt_w4c)"/><g fill="none" stroke-linecap="round"><path d="M13.1 42.6 A38.4 38.4 0 0 1 50.9 42.6" stroke="#90BAFF" stroke-opacity=".94" stroke-width="3.2"/><path d="M19.4 46.4 A32.2 32.2 0 0 1 44.6 46.4" stroke="#78C9E8" stroke-opacity=".74" stroke-width="3.0"/><path d="M25.1 50.9 A26.0 26.0 0 0 1 38.9 50.9" stroke="#6CDBBD" stroke-opacity=".58" stroke-width="2.8"/></g></g></svg></span>
 					<div class="sol-boot-meta"><b>{{ entityencode(striptags(boardinfo.hostname ?? 'OpenWrt'), true) }}</b><small>{{ entityencode(striptags(boardinfo.model ?? boardinfo.system ?? 'OpenWrt'), true) }}{% if (boardinfo.release && boardinfo.release.version): %} · {{ entityencode(striptags(boardinfo.release.version), true) }}{% endif %}</small></div>
 				</div>
 				<div class="sol-boot-nav" id="sol-boot-nav"></div>

@@ -3,12 +3,28 @@
 # Actions: version | check | upgrade
 set -eu
 
+# When executed as root (production rpcd), lock down PATH and ignore caller-supplied env overrides
+# to prevent env-injection RCE / SSRF / arbitrary directory deletion via rpcd file.exec.
 REPO="Astruna/luci-theme-solstice"
-GITHUB_BASE="${SOLSTICE_GITHUB_BASE:-https://github.com}"
-API_BASE="${SOLSTICE_API_BASE:-https://api.github.com}"
-ROOT="${SOLSTICE_ROOT:-}"
-UCODE_BIN="${SOLSTICE_UCODE:-ucode}"
-LOCK_DIR="${SOLSTICE_LOCK_DIR:-/tmp/solstice-update.lock}"
+if [ "$(id -u)" -eq 0 ]; then
+	PATH="/usr/sbin:/usr/bin:/sbin:/bin"
+	export PATH
+	GITHUB_BASE="https://github.com"
+	API_BASE="https://api.github.com"
+	ROOT=""
+	UCODE_BIN="ucode"
+	LOCK_DIR="/tmp/solstice-update.lock"
+	PKG_MGR_OVERRIDE=""
+	TMP_BASE="/tmp"
+else
+	GITHUB_BASE="${SOLSTICE_GITHUB_BASE:-https://github.com}"
+	API_BASE="${SOLSTICE_API_BASE:-https://api.github.com}"
+	ROOT="${SOLSTICE_ROOT:-}"
+	UCODE_BIN="${SOLSTICE_UCODE:-ucode}"
+	LOCK_DIR="${SOLSTICE_LOCK_DIR:-/tmp/solstice-update.lock}"
+	PKG_MGR_OVERRIDE="${SOLSTICE_PKG_MGR:-}"
+	TMP_BASE="${TMPDIR:-/tmp}"
+fi
 
 ACTION="${1:-}"
 TMPDIR_WORK=""
@@ -18,11 +34,15 @@ cleanup() {
 	if [ -n "$TMPDIR_WORK" ] && [ -d "$TMPDIR_WORK" ]; then
 		rm -rf "$TMPDIR_WORK"
 	fi
+	TMPDIR_WORK=""
 	if [ "$LOCK_HELD" = "1" ]; then
+		LOCK_HELD="0"
 		rm -rf "$LOCK_DIR"
 	fi
 }
-trap cleanup EXIT INT TERM
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 json_err() {
 	msg="$1"
@@ -36,8 +56,8 @@ UCODE_EOF
 }
 
 detect_pkg_mgr() {
-	if [ -n "${SOLSTICE_PKG_MGR:-}" ]; then
-		printf '%s' "$SOLSTICE_PKG_MGR"
+	if [ -n "$PKG_MGR_OVERRIDE" ]; then
+		printf '%s' "$PKG_MGR_OVERRIDE"
 		return
 	fi
 	if command -v apk >/dev/null 2>&1; then
@@ -62,7 +82,7 @@ get_current_version() {
 		fi
 	fi
 	if [ -z "$ROOT" ] && command -v apk >/dev/null 2>&1; then
-		v="$(apk info -e luci-theme-solstice 2>/dev/null | sed 's/^luci-theme-solstice-//; s/-r[0-9]*$//')"
+		v="$(apk info -ev luci-theme-solstice 2>/dev/null | sed -n 's/^luci-theme-solstice-//p' | sed 's/-r[0-9]*$//' | head -n 1)"
 		if [ -n "$v" ]; then
 			printf '%s' "$v"
 			return
@@ -74,12 +94,13 @@ get_current_version() {
 fetch_to() {
 	url="$1"
 	out="$2"
+	timeout="${3:-15}"
 	if command -v curl >/dev/null 2>&1; then
-		curl -fsSL --connect-timeout 8 --max-time 45 -H "User-Agent: luci-theme-solstice-updater" "$url" -o "$out"
+		curl -fsSL --connect-timeout 6 --max-time "$timeout" -H "User-Agent: luci-theme-solstice-updater" "$url" -o "$out"
 	elif command -v wget >/dev/null 2>&1; then
-		wget -q -T 20 -U "luci-theme-solstice-updater" -O "$out" "$url"
+		wget -q -T "$timeout" -U "luci-theme-solstice-updater" -O "$out" "$url"
 	elif command -v uclient-fetch >/dev/null 2>&1; then
-		uclient-fetch -q -T 20 -U "luci-theme-solstice-updater" -O "$out" "$url"
+		uclient-fetch -q -T "$timeout" -U "luci-theme-solstice-updater" -O "$out" "$url"
 	else
 		return 127
 	fi
@@ -93,6 +114,43 @@ sha256_file() {
 	else
 		return 127
 	fi
+}
+
+acquire_lock() {
+	if mkdir "$LOCK_DIR" 2>/dev/null; then
+		LOCK_HELD="1"
+		printf '%s\n' "$$" > "${LOCK_DIR}/pid"
+		return 0
+	fi
+	stale="0"
+	if [ -f "${LOCK_DIR}/pid" ]; then
+		old_pid="$(cat "${LOCK_DIR}/pid" 2>/dev/null || true)"
+		case "$old_pid" in
+			''|*[!0-9]*) stale="1" ;;
+			*)
+				if ! kill -0 "$old_pid" 2>/dev/null; then
+					stale="1"
+				fi
+				;;
+		esac
+	else
+		# Recover orphan lock dir without pid if older than 3 minutes
+		if find "$LOCK_DIR" -maxdepth 0 -mmin +2 2>/dev/null | grep -q .; then
+			stale="1"
+		fi
+	fi
+	if [ "$stale" = "1" ]; then
+		# Atomic rename prevents TOCTOU race between two concurrent waiters
+		if mv "$LOCK_DIR" "${LOCK_DIR}.stale.$$" 2>/dev/null; then
+			rm -rf "${LOCK_DIR}.stale.$$"
+			if mkdir "$LOCK_DIR" 2>/dev/null; then
+				LOCK_HELD="1"
+				printf '%s\n' "$$" > "${LOCK_DIR}/pid"
+				return 0
+			fi
+		fi
+	fi
+	return 1
 }
 
 # Only allow the 3 fixed subcommands (no arbitrary URLs or parameters)
@@ -121,28 +179,14 @@ UCODE_EOF
 	exit 0
 fi
 
-TMPDIR_WORK="$(mktemp -d "${TMPDIR:-/tmp}/solstice-upd.XXXXXX")"
+TMPDIR_WORK="$(mktemp -d "${TMP_BASE}/solstice-upd.XXXXXX")"
 
 # Acquire atomic lock for upgrade
 if [ "$ACTION" = "upgrade" ]; then
-	if ! mkdir "$LOCK_DIR" 2>/dev/null; then
-		# Check if lock holder PID is dead
-		if [ -f "${LOCK_DIR}/pid" ]; then
-			old_pid="$(cat "${LOCK_DIR}/pid" 2>/dev/null || true)"
-			if [ -n "$old_pid" ] && ! kill -0 "$old_pid" 2>/dev/null; then
-				rm -rf "$LOCK_DIR"
-				mkdir "$LOCK_DIR" 2>/dev/null || { json_err "Another update is already in progress"; exit 1; }
-			else
-				json_err "Another update is already in progress"
-				exit 1
-			fi
-		else
-			json_err "Another update is already in progress"
-			exit 1
-		fi
+	if ! acquire_lock; then
+		json_err "Another update is already in progress"
+		exit 1
 	fi
-	LOCK_HELD="1"
-	printf '%s\n' "$$" > "${LOCK_DIR}/pid"
 fi
 
 # Fetch GitHub release metadata (prefer latest.json; fallback to GitHub Releases API)
@@ -151,9 +195,9 @@ META_KIND=""
 LATEST_URL="${GITHUB_BASE}/${REPO}/releases/latest/download/latest.json"
 API_URL="${API_BASE}/repos/${REPO}/releases/latest"
 
-if fetch_to "$LATEST_URL" "$META_FILE" 2>/dev/null && [ -s "$META_FILE" ]; then
+if fetch_to "$LATEST_URL" "$META_FILE" 10 2>/dev/null && [ -s "$META_FILE" ]; then
 	META_KIND="latest"
-elif fetch_to "$API_URL" "$META_FILE" 2>/dev/null && [ -s "$META_FILE" ]; then
+elif fetch_to "$API_URL" "$META_FILE" 10 2>/dev/null && [ -s "$META_FILE" ]; then
 	META_KIND="api"
 else
 	json_err "Unable to reach GitHub releases (no release published yet or network/HTTPS error)"
@@ -170,6 +214,17 @@ let data = null;
 try { data = json(raw); } catch (e) {}
 if (!data || type(data) != 'object') {
 	exit(2);
+}
+
+function isSafeName(n) {
+	return type(n) == 'string' && !!match(n, /^luci-theme-solstice[A-Za-z0-9._-]*\.(ipk|apk|tar\.gz)$/) && index(n, '..') < 0;
+}
+
+function isSafeUrl(u) {
+	if (type(u) != 'string' || !u) return false;
+	return index(u, ghBase + '/') == 0
+		|| index(u, 'https://objects.githubusercontent.com/') == 0
+		|| index(u, 'https://release-assets.githubusercontent.com/') == 0;
 }
 
 function parseSemver(v) {
@@ -197,9 +252,9 @@ function cmpSemver(a, b) {
 	return pa.pre > pb.pre ? 1 : -1;
 }
 
-let prefOrder = mgr == 'apk' ? ['apk', 'tar', 'ipk']
-	: mgr == 'opkg' ? ['ipk', 'tar', 'apk']
-	: ['tar', 'ipk', 'apk'];
+let prefOrder = mgr == 'apk' ? ['apk', 'tar']
+	: mgr == 'opkg' ? ['ipk', 'tar']
+	: ['tar'];
 
 let latest = '';
 let tag = '';
@@ -220,10 +275,12 @@ if (kind == 'latest') {
 	if (tag) releaseUrl = `${ghBase}/${repo}/releases/tag/${tag}`;
 	let assets = data.assets || {};
 	for (let k in prefOrder) {
-		if (assets[k] && assets[k].name) {
+		if (assets[k] && isSafeName(assets[k].name)) {
+			let candUrl = assets[k].url || `${ghBase}/${repo}/releases/download/${tag}/${assets[k].name}`;
+			if (!isSafeUrl(candUrl)) continue;
 			assetKind = k;
 			assetName = assets[k].name;
-			assetUrl = assets[k].url || `${ghBase}/${repo}/releases/download/${tag}/${assetName}`;
+			assetUrl = candUrl;
 			sha256 = lc(trim(assets[k].sha256 || ''));
 			break;
 		}
@@ -237,20 +294,20 @@ if (kind == 'latest') {
 	latest = replace(tag, /^v/i, '');
 	notes = trim(data.body || '');
 	publishedAt = trim(data.published_at || '');
-	releaseUrl = data.html_url || (tag ? `${ghBase}/${repo}/releases/tag/${tag}` : releaseUrl);
+	releaseUrl = (data.html_url && isSafeUrl(data.html_url)) ? data.html_url : (tag ? `${ghBase}/${repo}/releases/tag/${tag}` : releaseUrl);
 	let list = data.assets || [];
 	for (let a in list) {
-		if (a && a.name == 'SHA256SUMS' && a.browser_download_url) {
+		if (a && a.name == 'SHA256SUMS' && isSafeUrl(a.browser_download_url)) {
 			sumsUrl = a.browser_download_url;
 		}
 	}
 	for (let k in prefOrder) {
 		let suffix = k == 'tar' ? '.tar.gz' : '.' + k;
 		for (let a in list) {
-			if (a && a.name && index(a.name, 'luci-theme-solstice') == 0 && substr(a.name, -length(suffix)) == suffix) {
+			if (a && isSafeName(a.name) && substr(a.name, -length(suffix)) == suffix && isSafeUrl(a.browser_download_url)) {
 				assetKind = k;
 				assetName = a.name;
-				assetUrl = a.browser_download_url || '';
+				assetUrl = a.browser_download_url;
 				break;
 			}
 		}
@@ -319,23 +376,32 @@ fi
 # Resolve SHA256 from SHA256SUMS if not inline
 if [ -z "$ASSET_SHA256" ] && [ -n "$SUMS_URL" ]; then
 	SUMS_FILE="${TMPDIR_WORK}/SHA256SUMS"
-	if fetch_to "$SUMS_URL" "$SUMS_FILE" 2>/dev/null; then
-		ASSET_SHA256="$(awk -v name="$ASSET_NAME" '$2 == name || $2 == ("*" name) { print tolower($1); exit }' "$SUMS_FILE")"
+	if fetch_to "$SUMS_URL" "$SUMS_FILE" 10 2>/dev/null; then
+		ASSET_SHA256="$(awk -v name="$ASSET_NAME" '{ sub(/\r$/, ""); if ($2 == name || $2 == ("*" name)) { print tolower($1); exit } }' "$SUMS_FILE")"
 	fi
 fi
 
+# Fail closed: never install an unverified package as root
+case "$ASSET_SHA256" in
+	[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f])
+		;;
+	*)
+		json_err "Release missing valid SHA256 checksum for ${ASSET_NAME}"
+		exit 1
+		;;
+esac
+
 PKG_FILE="${TMPDIR_WORK}/${ASSET_NAME}"
-if ! fetch_to "$ASSET_URL" "$PKG_FILE" 2>/dev/null || [ ! -s "$PKG_FILE" ]; then
+if ! fetch_to "$ASSET_URL" "$PKG_FILE" 20 2>/dev/null || [ ! -s "$PKG_FILE" ]; then
 	json_err "Failed to download ${ASSET_NAME} from GitHub"
 	exit 1
 fi
 
-if [ -n "$ASSET_SHA256" ]; then
-	ACTUAL_SHA256="$(sha256_file "$PKG_FILE" | tr 'A-F' 'a-f')"
-	if [ "$ACTUAL_SHA256" != "$ASSET_SHA256" ]; then
-		json_err "SHA256 checksum mismatch for ${ASSET_NAME}" "expected=${ASSET_SHA256} actual=${ACTUAL_SHA256}"
-		exit 1
-	fi
+RAW_SHA256="$(sha256_file "$PKG_FILE" 2>/dev/null || true)"
+ACTUAL_SHA256="$(printf '%s' "$RAW_SHA256" | tr 'A-F' 'a-f')"
+if [ -z "$ACTUAL_SHA256" ] || [ "$ACTUAL_SHA256" != "$ASSET_SHA256" ]; then
+	json_err "SHA256 checksum mismatch for ${ASSET_NAME}" "expected=${ASSET_SHA256} actual=${ACTUAL_SHA256}"
+	exit 1
 fi
 
 LOG_FILE="${TMPDIR_WORK}/install.log"
@@ -347,7 +413,7 @@ case "$ASSET_KIND" in
 			INSTALL_OK="1"
 		fi
 		;;
-	opkg)
+	ipk|opkg)
 		if opkg install --force-reinstall "$PKG_FILE" > "$LOG_FILE" 2>&1; then
 			INSTALL_OK="1"
 		fi
@@ -358,10 +424,13 @@ case "$ASSET_KIND" in
 			CFG_BAK="${TMPDIR_WORK}/solstice.cfg.bak"
 			cp "${ROOT}/etc/config/solstice" "$CFG_BAK"
 		fi
-		if tar -xzf "$PKG_FILE" -C "${ROOT:-/}" > "$LOG_FILE" 2>&1; then
-			if [ -n "$CFG_BAK" ]; then
-				cp "$CFG_BAK" "${ROOT}/etc/config/solstice"
-			fi
+		tar_rc=0
+		tar -xzf "$PKG_FILE" -C "${ROOT:-/}" > "$LOG_FILE" 2>&1 || tar_rc=$?
+		if [ -n "$CFG_BAK" ]; then
+			mkdir -p "${ROOT}/etc/config"
+			cp "$CFG_BAK" "${ROOT}/etc/config/solstice"
+		fi
+		if [ "$tar_rc" -eq 0 ]; then
 			if [ -n "$REL_VER" ]; then
 				mkdir -p "${ROOT}/usr/share/solstice"
 				printf '%s\n' "$REL_VER" > "${ROOT}/usr/share/solstice/version"
@@ -388,7 +457,7 @@ fi
 if [ -z "$ROOT" ]; then
 	rm -rf /tmp/luci-indexcache* /tmp/luci-modulecache 2>/dev/null || true
 	if [ -x /etc/init.d/rpcd ]; then
-		(sleep 1; /etc/init.d/rpcd reload) >/dev/null 2>&1 &
+		(sleep 1; /etc/init.d/rpcd reload) </dev/null >/dev/null 2>&1 &
 	fi
 fi
 

@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Static syntax checks (JS / Shell / Python)
+        run: |
+          for f in \
+            htdocs/luci-static/solstice/*.js \
+            htdocs/luci-static/resources/menu-solstice.js \
+            htdocs/luci-static/resources/view/solstice/*.js; do
+            node --check "$f"
+          done
+          sh -n install.sh
+          sh -n root/usr/libexec/solstice/update.sh
+          sh -n root/etc/uci-defaults/90_luci-theme-solstice
+          python3 -m py_compile tools/package.py
+
+      - name: Updater & installer end-to-end suite
+        run: node tests/updater.cjs
+
+      - name: Package .tar.gz & .ipk dry-run
+        run: python3 tools/package.py --ipk --release-meta
+
+      - name: Install Playwright Chromium for UI release gate
+        run: |
+          npm install --no-save playwright-core
+          npx playwright-core install chromium
+
+      - name: Run browser regression & release-gate suites
+        run: |
+          node tests/dashboard.cjs
+          node tests/openclash.cjs
+          node tests/release-gate.cjs
